@@ -233,7 +233,9 @@ A city-wide count, county estimate or generation loss cannot establish which hom
 
 ### Benchmark notification matching offline
 
-Run `npm run benchmark:notify` with Node.js 24. For machine-readable counts, use `npm run --silent benchmark:notify -- --json`. The [benchmark](../scripts/notify-benchmark.mjs) seeds an in-memory SQLite database with 10,000, 100,000 and 1,000,000 synthetic Brazilian power subscriptions in turn. It sends no email and needs no credentials. Allow memory for the largest database and its indexes. The regular test suite runs only small cases.
+Run `npm run benchmark:notify` with Node.js 24. For machine-readable counts, use `npm run --silent benchmark:notify -- --json`. The [benchmark](../scripts/notify-benchmark.mjs) seeds an in-memory SQLite database with 10,000, 100,000 and 1,000,000 synthetic Brazilian power subscriptions in turn. It sends no email and needs no credentials. The regular test suite runs only small cases.
+
+Resource use varies by machine and runtime. One full JSON run on macOS with Node.js 24.15.0 took 15 seconds and peaked at 726 MB of resident memory (`/usr/bin/time -l`). [A reviewer running Node.js 22](https://github.com/Tokens4Humanity/geowatch/pull/72#pullrequestreview-6562981750) reported about 42 seconds and 450 MB.
 
 Each CPFL snapshot has an outage in one named district in either one or all 100 municipalities. Each municipality has an equal share of subscribers across five areas. The benchmark uses the same snapshot, fixed time and [event matcher](../cloudflare/notify.mjs) for three strategies and checks that each returns the same subscription IDs exactly once.
 
@@ -242,6 +244,8 @@ Each CPFL snapshot has an outage in one named district in either one or all 100 
 - `city+reuse` also shares a match decision within a page for identical municipality ID, city name, area and language. This works for the synthetic CPFL case. Copel also checks the distance to each pin.
 
 `queries` includes the empty lookup after a full final page. `pages` counts only nonempty results. `candidates` counts returned subscriptions, `matchCalls` counts matcher invocations and `matches` counts recipients before delivery checks. For 10,000 subscriptions, targeting one city reduces candidates to 100. Targeting all 100 cities increases pages from 250 to 300 because each city ends with a half-full page.
+
+The benchmark holds the snapshot fixed. In production, [`notifyPage`](../cloudflare/notify.mjs) queues one page at a time and stops when a newer snapshot replaces the one it is processing. A country scan of one million candidates needs 25,000 nonempty pages. If each new scan restarts before reaching the last pages, subscribers near the end may never be checked. The benchmark does not measure how often this happens.
 
 Add `--timing` after the npm argument separator to include local selection time in milliseconds. This excludes seeding and index creation. Results depend on row order, district diversity and the local machine. The benchmark does not measure D1 billing, queue latency, quota reservations or delivery throughput.
 
