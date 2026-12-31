@@ -1,7 +1,8 @@
-import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { harness } from "./poll-harness.mjs";
+import { benchmark } from "./poll-benchmark.mjs";
 import {
   schedule,
   pollOne,
@@ -13,56 +14,6 @@ import {
 import preview from "../worker/index.js";
 import { collect, origins, usOrigins } from "../worker/cloud.mjs";
 
-function harness() {
-  const db = new DatabaseSync(":memory:");
-  for (const name of [
-    "0001_sources",
-    "0007_feed_history",
-    "0008_fire_perimeters",
-    "0009_earthquakes",
-  ])
-    db.exec(readFileSync("cloudflare/migrations/" + name + ".sql", "utf8"));
-  db.exec(readFileSync("cloudflare/migrations/0010_rain.sql", "utf8"));
-  const batches = [],
-    store = new Map();
-  const env = {
-    DB: {
-      prepare(sql) {
-        const statement = db.prepare(sql);
-        return {
-          bind(...params) {
-            return {
-              first: () => statement.get(...params),
-              run: () => ({ meta: statement.run(...params) }),
-              all: () => ({ results: statement.all(...params) }),
-            };
-          },
-        };
-      },
-    },
-    POLL: {
-      sendBatch: async (list) =>
-        batches.push(
-          list.flatMap((m) => {
-            assert.ok(m.body.length <= 3);
-            return m.body;
-          }),
-        ),
-    },
-    SNAPSHOTS: {
-      delete: (key) => store.delete(key),
-      put: (key, v) => store.set(key, v),
-      get: (key) =>
-        store.has(key)
-          ? {
-              json: () => JSON.parse(store.get(key)),
-              text: () => store.get(key),
-            }
-          : null,
-    },
-  };
-  return { db, env, batches, store };
-}
 test("D1 registry covers every feed once even on overlapping cron ticks", async () => {
   const { env, batches } = harness();
   await Promise.all([schedule(env, 1000), schedule(env, 1000)]);
@@ -409,6 +360,80 @@ test("2,904 simulated due rows are drained in bounded batches without network ac
   assert.equal(new Set(batches.flat().map((b) => b.id)).size, 2904);
 });
 
+test("recurring polls exclude warmup and measure each source separately", async () => {
+  const baseline = await benchmark(0);
+  assert.equal(baseline.synthetic.p95GapSeconds, null);
+  assert.equal(baseline.synthetic.maxGapSeconds, null);
+  assert.equal(baseline.feeds.rain, undefined);
+  for (const id of ["alert", "usalert"]) {
+    assert.deepEqual(baseline.feeds[id], {
+      targetSeconds: 120,
+      polls: 30,
+      latePolls: 0,
+      unavailableSourceMinutes: 0,
+      p95GapSeconds: 120,
+      maxGapSeconds: 120,
+    });
+  }
+  const staggered = await benchmark(5);
+  assert.equal(staggered.polls - baseline.polls, 60);
+  assert.equal(staggered.synthetic.polls, 60);
+  assert.equal(staggered.synthetic.p95GapSeconds, 300);
+  assert.equal(staggered.synthetic.latePolls, 0);
+});
+
+test("only eligible warnings take slots from the oldest jobs", async () => {
+  const { db, env, batches } = harness();
+  try {
+    db.exec("DELETE FROM sources WHERE id NOT IN ('alert','usalert')");
+    const add = db.prepare(
+      "INSERT INTO sources(id,interval_s,max_age_s,due) VALUES(?,300,900,?)",
+    );
+    for (let i = 0; i < 500; i++) add.run("source-" + i, i);
+    for (const [condition, expected] of [
+      ["due=1000", ["alert", "usalert"]],
+      ["due=1000,enabled=(id='usalert')", ["usalert"]],
+      ["due=1000+(id='usalert')", ["alert"]],
+      ["due=1000,lease_until=1001", []],
+    ]) {
+      batches.length = 0;
+      db.exec("UPDATE sources SET enabled=1,lease_until=0");
+      db.exec("UPDATE sources SET " + condition + " WHERE id IN ('alert','usalert')");
+      await schedule(env, 1000);
+      const ids = batches.flat().map(({ id }) => id);
+      assert.deepEqual(ids.slice(0, expected.length).sort(), expected);
+      assert.equal(ids.length, 400);
+      assert.deepEqual(new Set(ids), new Set([
+        ...expected,
+        ...Array.from({ length: 400 - expected.length }, (_, i) => "source-" + i),
+      ]));
+    }
+  } finally {
+    db.close();
+  }
+});
+
+test("recurring overload accounts for every dispatch within the minute cap", async () => {
+  const { feeds, synthetic, polls, peakPerMinute } = await benchmark(2904);
+  assert.equal(peakPerMinute, 400);
+  assert.equal(polls, 60 * 400);
+  const registered = Object.values(feeds).reduce(
+    (sum, row) => sum + row.polls,
+    0,
+  );
+  assert.equal(registered + synthetic.polls, polls);
+  for (const id of ["alert", "usalert"]) {
+    assert.equal(feeds[id].polls, 30);
+    assert.equal(feeds[id].maxGapSeconds, 120);
+    assert.equal(feeds[id].latePolls, 0);
+  }
+  assert.equal(synthetic.unavailableSourceMinutes, 0);
+  assert.ok(synthetic.p95GapSeconds <= 480);
+  assert.ok(synthetic.latePolls > 0);
+  assert.ok(synthetic.p95GapSeconds > synthetic.targetSeconds);
+  assert.ok(synthetic.maxGapSeconds >= synthetic.p95GapSeconds);
+});
+
 import { deliverAlert } from "../cloudflare/email.mjs";
 test("Cloudflare email stays disabled and consumes at most the allocated slots", async () => {
   const { env, db } = harness();
@@ -558,9 +583,6 @@ test("fall back only on confirmed Cloudflare quota rejection or allocated cycle 
 
 test("delayed station snapshots last 24 hours, then expose only the last successful time", async () => {
   const { env, db, store } = harness();
-  db.exec(
-    readFileSync("cloudflare/migrations/0006_river_retention.sql", "utf8"),
-  );
   for (const id of ["river", "usriver", "usrivermore"]) {
     store.set(id, JSON.stringify({ at: 999000, rows: [{ id }] }));
     db.prepare(

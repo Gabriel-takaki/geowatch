@@ -2,6 +2,8 @@
 
 Can the speed at which a gauge rises say something useful before the level reaches an official threshold? This note records what the [SGB SACE](https://sace.sgb.gov.br/) station series published on one day support, what Geowatch shows as a result, and what it leaves out. The short answer: the recent change is worth showing, a straight-line arrival time is worth showing with a plain label, and neither is good enough to send an email.
 
+A [replication on three years of ANA readings](RIVER_RISE_REPLICATION.md) later tested the same rule at 43 gauges. It confirmed 71.8% of the episodes and preceded 78.8% of the crossings, so the removal criterion at the end of this note is not met. The Pomba basin alone fell just under it for crossings.
+
 Every figure below is a snapshot of one download, made on 2026-12-23 between 22:18 and 22:23 UTC. SGB serves a rolling window, so the same commands on another day print different numbers. Update this note from that output when rerunning.
 
 ## What the gauge detail shows

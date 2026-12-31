@@ -37,6 +37,7 @@ export default {
         "/geowatch-v36.js",
         "/geowatch-v37.js",
         "/geowatch-v38.js",
+        "/geowatch-v39.js",
       ].includes(url.pathname)
         ? "/app.js"
         : url.pathname;
@@ -65,7 +66,7 @@ export default {
             "cache-control":
               path === "/"
                 ? "no-store"
-                : /\.webp$|^\/(municipal|reaches|channels|uscounties|us-dme|risk-sp|risk-ibge)\.json$/.test(
+                : /\.webp$|^\/(municipal|reaches|channels|uscounties|uszones|us-dme|risk-sp|risk-ibge)\.json$/.test(
                       path,
                     )
                   ? "private, max-age=86400"
@@ -76,7 +77,7 @@ export default {
         },
       );
     }
-    if (path === "/api/plants-br" || path === "/api/plants-us" || path === "/api/turbines-us")
+    if (path === "/api/plants-br" || path === "/api/plants-us" || path === "/api/turbines-us" || path === "/api/dams-br")
       return plantSnapshot(path.slice(5));
     let key = path.split("/").pop();
     if (

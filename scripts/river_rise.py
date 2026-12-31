@@ -206,50 +206,59 @@ def add_steps(stations):
         )
 
 
-def replay(stations, crossings, window, horizon, **rule):
+def score(stations, crossings, window, horizon, project=projection, **rule):
     shown, outcomes = collections.defaultdict(list), []
     for number, station in enumerate(stations):
         t, v = station["t"], station["v"]
         for i in hourly(t):
-            found = projection(station, i, window, horizon, **rule)
+            found = project(station, i, window, horizon, **rule)
             if not found:
                 continue
             shown[(number, found[0])].append(t[i] + DELAY * HOUR)
             if t[-1] - t[i] >= 48 * HOUR:
                 hit = next((t[k] - t[i] for k in range(i + 1, len(t)) if v[k] >= found[0]), 1e18)
                 outcomes.append((number, found[1] * HOUR, hit, t[i]))
-    episodes = confirmed = late = 0
+    episodes = []
     for (number, threshold), times in shown.items():
         t, v = stations[number]["t"], stations[number]["v"]
         start = previous = None
         for stamp in times + [None]:
             if stamp is None or previous is None or stamp - previous > 6 * HOUR:
                 if start is not None and t[-1] - previous >= 24 * HOUR:
-                    episodes += 1
                     lo = bisect.bisect_right(t, start - DELAY * HOUR)
                     hi = bisect.bisect_right(t, previous + 24 * HOUR)
-                    if any(x >= threshold for x in v[lo:hi]):
-                        confirmed += 1
-                        late += v[bisect.bisect_right(t, start) - 1] >= threshold
+                    confirmed = any(x >= threshold for x in v[lo:hi])
+                    late = confirmed and v[bisect.bisect_right(t, start) - 1] >= threshold
+                    episodes.append((number, threshold, start, previous, confirmed, late))
                 start = stamp
             previous = stamp
-    leads, eligible = [], 0
+    warned = []
     for number, threshold, i in crossings:
         t = stations[number]["t"]
         if t[i] - t[0] < (window + 1) * HOUR:
             continue
-        eligible += 1
         seen = shown.get((number, threshold), [])
         times = [x for x in seen if t[i] - 24 * HOUR <= x < t[i]]
         if not times or t[i] - times[-1] > 3 * HOUR:
+            warned.append((number, threshold, t[i], None))
             continue
         first = times[-1]
         for stamp in reversed(times):
             if first - stamp > 3 * HOUR:
                 break
             first = stamp
-        leads.append((t[i] - first) / HOUR)
-    return outcomes, episodes, confirmed, late, sorted(leads), eligible
+        warned.append((number, threshold, t[i], (t[i] - first) / HOUR))
+    return outcomes, episodes, warned
+
+
+def totals(outcomes, episodes, warned):
+    leads = sorted(lead for *_, lead in warned if lead is not None)
+    confirmed, late = (sum(e[k] for e in episodes) for k in (4, 5))
+    return outcomes, len(episodes), confirmed, late, leads, len(warned)
+
+
+def replay(*args, **rule):
+    return totals(*score(*args, **rule))
 
 
 def row(outcomes, episodes, confirmed, late, leads, eligible):

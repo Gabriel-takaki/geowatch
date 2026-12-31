@@ -923,6 +923,32 @@
       })
       .join("");
   }
+  // The final yearly total has its own dates. It is never split into months or
+  // added to them, and a plant missing from the survey has no line here.
+  function annualDetail(r) {
+    const total = us ? plants.annual?.totals[r[0]] : null;
+    if (total == null) return "";
+    return (
+      '<div class="plant-stat"><span>' +
+      t("Geração líquida em ", "Net generation in ") +
+      esc(plants.annual.year) +
+      "</span><b>" +
+      num(total) +
+      " MWh</b></div><small>" +
+      t(
+        "Total anual final da EIA, separado das leituras mensais.",
+        "Final EIA annual total, separate from the monthly readings.",
+      ) +
+      (total < 0
+        ? " " +
+          t(
+            "Valor negativo: a usina consumiu mais energia do que gerou.",
+            "Negative: the plant used more electricity than it generated.",
+          )
+        : "") +
+      "</small>"
+    );
+  }
   function plantDetail(r) {
     const wind = us && r[2] === "wind";
     const farm = wind && plants.wind?.farms[r[0]];
@@ -978,7 +1004,8 @@
           shortPeriod(times.at(-1)) +
           "</small>"
         : "");
-    const unit = us ? " MWh" : " MW";
+    const unit = us ? " MWh" : " MW",
+      annual = annualDetail(r);
     if (series) {
       let min = Math.min(0, ...series),
         max = Math.max(0, ...series),
@@ -1018,12 +1045,17 @@
     } else
       content +=
         "<p>" +
-        t(
-          "Sem histórico de geração publicado para esta usina.",
-          "No matching generation history for this plant.",
-        ) +
+        (annual
+          ? t(
+              "Sem leituras mensais publicadas para esta usina.",
+              "No monthly readings published for this plant.",
+            )
+          : t(
+              "Sem histórico de geração publicado para esta usina.",
+              "No matching generation history for this plant.",
+            )) +
         "</p>";
-    content += reservoirDetail(r);
+    content += annual + reservoirDetail(r);
     content += demand
       ? metric(
           t("Demanda regional", "Regional demand"),
@@ -2143,7 +2175,7 @@
     if (!inmetOn) inmet = inmet?.remove();
     try {
       if (inmetOn && !window.geowatchInmet)
-        await import("/inmet.js?v=2" + (inmetAttempt ? "&retry=" + inmetAttempt : ""));
+        await import("/inmet.js?v=3" + (inmetAttempt ? "&retry=" + inmetAttempt : ""));
       if (inmetOn && !inmet)
         inmet = window.geowatchInmet(map, { t, esc, stamp, dialog });
     } catch {
@@ -2948,20 +2980,22 @@
         .join("")
     );
   }
-  let waterBook = null,
-    waterState = "";
-  function needWaterTests() {
-    if (waterBook || waterState === "pending") return;
-    waterState = "pending";
-    get("/water-tests-br.json")
-      .then((book) => {
-        waterBook = book;
+  const yearBooks = {};
+  // A yearly file about every city, read when the first panel asks for it.
+  function yearBook(file, box) {
+    const book = (yearBooks[file] ??= {});
+    if (book.rows || book.pending) return book.rows && book;
+    book.pending = true;
+    get(file)
+      .then((read) => {
+        if (!read?.rows) throw new Error(file + " has no rows");
+        Object.assign(book, read);
         if (selected?.k === "city") detail();
       })
       .catch(() => {
-        waterState = "failed";
-        if (selected?.k === "city" && $("#waterTests"))
-          $("#waterTests").innerHTML = t("Indisponível agora.", "Unavailable right now.");
+        book.pending = false;
+        if (selected?.k === "city" && $(box))
+          $(box).innerHTML = t("Indisponível agora.", "Unavailable right now.");
       });
   }
   function waterTests(a) {
@@ -2973,10 +3007,8 @@
         year: "numeric",
       });
     const title = '<h2 class="near">' + t("Qualidade da água", "Water quality") + '</h2>';
-    if (!waterBook) {
-      needWaterTests();
-      return title + '<p id="waterTests">' + t("Carregando…", "Loading…") + "</p>";
-    }
+    const waterBook = yearBook("/water-tests-br.json", "#waterTests");
+    if (!waterBook) return title + '<p id="waterTests">' + t("Carregando…", "Loading…") + "</p>";
     const row = waterBook.rows[a.id];
     const [last, piped, pipedBad, other, otherBad, located, again, clean] = row || [];
     const total = piped + other, positives = pipedBad + otherBad;
@@ -3019,6 +3051,88 @@
       ext("https://dadosabertos.saude.gov.br/dataset/sisagua-vigilancia-parametros-basicos", t("Fonte: Sisagua", "Source: Sisagua")) +
       "</p></details></div>";
   }
+  function waterLoss(a) {
+    const title = '<h2 class="near">' + t("Perda de água", "Water loss") + "</h2>",
+      book = yearBook("/water-loss-cities-br.json", "#waterLoss");
+    if (!book) return title + '<p id="waterLoss">' + t("Carregando…", "Loading…") + "</p>";
+    if (!book.rows[a.id])
+      return title + '<p id="waterLoss">' + t(
+        "Esta cidade não tem uma conta de perda completa em " + book.year + ". Isso não quer dizer que ela não perca água.",
+        "This city has no complete loss figure for " + book.year + ". This does not mean that it loses no water.",
+      ) + "</p>";
+    const [stays, published, liters, enters, passes, untreated, doubt] = book.rows[a.id],
+      whole = (value) => value.toLocaleString(locale()),
+      percent = (value) =>
+        value.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%",
+      // Volumes come in 1,000 m³.
+      million = (value) => {
+        const shown = Number((value / 1000).toPrecision(value >= 100000 ? 3 : 2));
+        return whole(shown) + t(shown < 2 ? " milhão de m³" : " milhões de m³", " million m³");
+      },
+      lost = Math.round(stays),
+      nation = whole(book.liters),
+      caution = untreated ? t(
+        "A água produzida supera a tratada em " + million(untreated) + ". Essa diferença pode estar contada como perda.",
+        "The water produced exceeds the water treated by " + million(untreated) + ". That difference may be counted as lost.",
+      ) : "",
+      // At half of the loss or more, the caution goes next to the percentage.
+      heavy = untreated >= (enters * published) / 200,
+      loss = doubt ? t("A perda publicada é", "The published loss is") : t("A perda é", "The loss is");
+    const summary = doubt
+      ? "<b>" + t("Dado em dúvida", "Figure in doubt") + "</b><br>" +
+        (doubt === 1
+          ? t(
+              "A perda informada é de " + whole(liters) + " litros por dia em cada ligação, mais de três vezes a média do país, " + nation + ". Os volumes informados podem estar errados.",
+              "The reported loss is " + whole(liters) + " liters a day per connection, more than three times the national average, " + nation + ". The reported volumes may be wrong.",
+            )
+          : doubt === 2
+            ? t(
+                "O consumo informado é menos de um terço da média por ligação do país. Os volumes informados podem estar errados.",
+                "The reported use is less than a third of the national average per connection. The reported volumes may be wrong.",
+              )
+            : t(
+                "O que cada empresa de água informou não bate com o total publicado para a cidade. Parte da água pode estar contada duas vezes, ou faltar na conta.",
+                "What each water company reported does not match the total published for the city. Some of the water may be counted twice, or left out.",
+              ))
+      : "<b>" + t(
+          "De cada 100 litros que ficam na cidade, " + (lost || "menos de 1") + (lost > 1 ? " se perdem" : " se perde"),
+          (lost || "Less than 1") + " of every 100 liters that stay in the city " + (lost > 1 ? "are" : "is") + " lost",
+        ) + "</b><br>" + t(
+          "São " + whole(liters) + " litros perdidos por dia em cada ligação de água. A média do país é " + nation + ", e metade das cidades perde menos de " + whole(book.half[1]) + ".",
+          "That is " + whole(liters) + " liters lost a day per water connection. The national average is " + nation + ", and half of the cities lose less than " + whole(book.half[1]) + ".",
+        ) + (heavy && caution ? " " + caution : "");
+    const lines = [
+      t(
+        "Dados de " + book.year + ", informados ao governo federal por quem opera a rede. Não é uma leitura ao vivo.",
+        "Data for " + book.year + ", reported to the federal government by whoever runs the network. Not a live reading.",
+      ),
+      passes
+        ? t(
+            "Entram " + million(enters) + " por ano, e " + million(passes) + " seguem para outra cidade. " + loss + " de " + percent(published) + " do que entra, que é o índice federal, e de " + percent(stays) + " do que fica.",
+            million(enters) + " enter each year, and " + million(passes) + " go on to another city. " + loss + " " + percent(published) + " of what enters, the federal indicator, and " + percent(stays) + " of what stays.",
+          )
+        : t(
+            "Entram " + million(enters) + " por ano. No total publicado para a cidade, nada segue para outra. " + loss + " de " + percent(stays) + ".",
+            million(enters) + " enter each year. The total published for the city shows none going on to another. " + loss + " " + percent(stays) + ".",
+          ),
+    ];
+    if (caution && (doubt || !heavy)) lines.push(caution);
+    if (!doubt) lines.push(t(
+      "Metade das cidades perde menos de " + percent(book.half[0]) + " da água que fica nelas, sem contar as que têm dado em dúvida.",
+      "Half of the cities lose less than " + percent(book.half[0]) + " of the water that stays in them, leaving out those with a figure in doubt.",
+    ));
+    lines.push(t(
+      "Perda soma vazamentos e água usada sem registro, como em medidor antigo ou ligação irregular. Onde se mede pouco, o número pode errar para mais ou para menos.",
+      "Loss adds leaks and water used but not recorded, as with old meters or irregular connections. Where little is measured, the figure can be too high or too low.",
+    ));
+    const before = $("#waterLoss details"),
+      open = before?.open && before.dataset.city === String(a.id);
+    return title + '<div id="waterLoss"><p>' + summary + '</p><details class="projection" data-city="' +
+      a.id + '"' + (open ? " open" : "") + "><summary>" + t("Ver detalhes", "View details") +
+      '</summary><p class="explain">' + lines.join('</p><p class="explain">') + "<br>" +
+      ext("https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/saneamento/sinisa", t("Fonte: SINISA", "Source: SINISA")) +
+      "</p></details></div>";
+  }
   function outageShare(a) {
     return a.n > 0 && a.total >= a.n && Number.isFinite(a.total)
       ? a.n / a.total
@@ -3052,6 +3166,85 @@
       location: area,
       municipalCount: a.n,
     };
+  }
+  const outageWarnCities = new Set([
+    "3106200", "3301009", "3301702", "3303302", "3303401", "3303500", "3303906",
+    "3304557", "3304904", "3503208", "3509502", "3518701", "3518800", "3525904",
+    "3526902", "3538709", "3543402", "3547809", "3549904", "3550308", "3552205",
+    "3555406", "4104808", "4106902", "4108304", "4113700", "4119905", "4205407",
+    "4209102", "4305108", "4314100", "4314407", "4314902", "4315602",
+  ]);
+  let outageWarnState = "",
+    outageWarnAttempt = 0,
+    outageWarnFailedAt = 0,
+    outageWarnMod = null;
+  function loadOutageWarn() {
+    if (outageWarnMod || outageWarnState === "pending") return;
+    if (outageWarnState === "failed" && Date.now() - outageWarnFailedAt < 60000)
+      return;
+    outageWarnState = "pending";
+    import(
+      "/outage-warning.js" +
+        (outageWarnAttempt ? "?retry=" + outageWarnAttempt : "")
+    )
+      .then(() => {
+        outageWarnMod = window.geowatchOutageWarning({
+          get,
+          signal: stream.signal,
+          t,
+          locale,
+          stamp,
+          ext,
+          onUpdate: (id) => {
+            if (
+              !us &&
+              selected?.k === "city" &&
+              selected.id &&
+              (!id || String(selected.id) === id)
+            )
+              detail();
+          },
+        });
+        outageWarnState = "ready";
+        if (
+          !us &&
+          selected?.k === "city" &&
+          selected.id &&
+          outageWarnCities.has(String(selected.id))
+        )
+          detail();
+      })
+      .catch(() => {
+        outageWarnState = "failed";
+        outageWarnAttempt++;
+        outageWarnFailedAt = Date.now();
+        if (
+          !us &&
+          selected?.k === "city" &&
+          selected.id &&
+          outageWarnCities.has(String(selected.id))
+        )
+          detail();
+      });
+  }
+  function outageWarn(a) {
+    if (!outageWarnCities.has(String(a.id))) return "";
+    if (!outageWarnMod) {
+      if (outageWarnState === "failed" && Date.now() - outageWarnFailedAt < 60000)
+        return (
+          '<h2 class="near">' +
+          t("Vento e quedas de energia", "Wind and power outages") +
+          '</h2><p id="outageWarn">' +
+          t("Previsão indisponível agora.", "Forecast unavailable right now.") +
+          "</p>"
+        );
+      loadOutageWarn();
+      return "";
+    }
+    const open =
+      $("#outageWarn details")?.open &&
+      $("#outageWarn details").dataset.city === String(a.id);
+    return outageWarnMod.show(a, open);
   }
   function powerInfo(a) {
     if (a.incident)
@@ -3902,7 +4095,78 @@
       "</small></div>"
     );
   }
+  // Zone outlines locate the icon and answer whether a place is covered. The map does not shade them.
+  function mapZones(feed) {
+    const db = geometry.uszones?.zones;
+    if (!db) return;
+    for (const a of feed.rows) {
+      if (!a.zones || a.paths) continue;
+      const paths = [],
+        holes = [];
+      for (const code of a.zones) {
+        if (!db[code]) {
+          feed.partial = true;
+          continue;
+        }
+        for (const [outer, ...inner] of db[code]) {
+          paths.push(decodeLine(outer, 1000));
+          holes.push(inner.map((s) => decodeLine(s, 1000)));
+        }
+      }
+      if (!paths.length) continue;
+      a.paths = paths;
+      a.holes = holes;
+      const ring = paths.reduce((a, b) => (a.length > b.length ? a : b));
+      const p = L.latLngBounds(ring).getCenter();
+      const point = inAlert(a, p.lat, p.lng)
+        ? p
+        : insideZone(ring, holes[paths.indexOf(ring)], p.lat);
+      if (point) {
+        a.lat = point.lat;
+        a.lng = point.lng;
+      }
+    }
+  }
+  // For a concave zone or an enclave, pick the widest interior span near
+  // the center. Scan between vertex latitudes so no edge lies on the scan.
+  function insideZone(outer, holes, center) {
+    const rings = [outer, ...holes];
+    const ys = [...new Set(rings.flat().map(([y]) => y))].sort((a, b) => a - b);
+    const scans = ys.slice(1).map((y, i) => (ys[i] + y) / 2);
+    scans.sort((a, b) => Math.abs(a - center) - Math.abs(b - center));
+    for (const lat of scans) {
+      const xs = [];
+      for (const ring of rings) {
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          const [y, x] = ring[i], [v, u] = ring[j];
+          if (y > lat !== v > lat) xs.push(x + ((u - x) * (lat - y)) / (v - y));
+        }
+      }
+      xs.sort((a, b) => a - b);
+      let width = 0, lng;
+      for (let i = 1; i < xs.length; i += 2) {
+        if (xs[i] - xs[i - 1] > width) {
+          width = xs[i] - xs[i - 1];
+          lng = (xs[i] + xs[i - 1]) / 2;
+        }
+      }
+      if (width && inAlert({ paths: [outer], holes: [holes] }, lat, lng))
+        return { lat, lng };
+    }
+  }
+  // The outlines load after the feed so they cannot hold back a tornado warning.
+  async function loadZones(feed) {
+    if (geometry.uszones || !feed?.rows?.some((a) => a.zones)) return false;
+    try {
+      geometry.uszones = await get("/uszones.json");
+      mapZones(feed);
+    } catch {
+      feed.partial = true;
+    }
+    return true;
+  }
   async function usAlerts(feed) {
+    mapZones(feed);
     const missing = feed.rows.filter((a) => a.counties);
     if (!missing.length) return feed;
     try {
@@ -3934,6 +4198,11 @@
           "O ícone representa os condados citados no aviso. A posição de um tornado é desconhecida.",
           "The icon represents the counties named in the notice. It does not locate a tornado.",
         )
+      : a.zones
+        ? t(
+            "O ícone representa as zonas de previsão citadas no aviso. As condições variam dentro delas.",
+            "The icon represents the forecast zones named in the warning. Conditions vary within them.",
+          )
       : a.k === "tornado"
         ? t(
             "Área do aviso do NWS. A trajetória não é determinada pelo marcador.",
@@ -3949,7 +4218,11 @@
       (note ? "<p>" + note + "</p>" : "") +
       "<p>" +
       esc(a.text) +
-      "</p><b>" +
+      "</p>" +
+      (a.instruction
+        ? '<p class="instruction">' + esc(a.instruction) + "</p>"
+        : "") +
+      "<b>" +
       t("Válido até ", "Valid until ") +
       stamp(a.end) +
       "</b><p>" +
@@ -4379,8 +4652,8 @@
         ) +
         "<p>" +
         t(
-          "As áreas em vermelho indicam alertas de tornado com limites publicados pelo NWS. Avisos por condado aparecem apenas como ícones. Textos oficiais em inglês.",
-          "Red areas show tornado warnings and emergencies with NWS boundaries. County-only notices use icons. Official text is in English.",
+          "As áreas em vermelho indicam alertas de tornado com limites publicados pelo NWS. Avisos por condado e alertas de nevasca, tempestade de inverno, tempestade de gelo e neve de efeito lago aparecem apenas como ícones. Outros avisos sem limites publicados ficam fora do mapa. Textos oficiais em inglês.",
+          "Red areas show tornado warnings and emergencies with NWS boundaries. County-only notices and warnings for blizzards, winter storms, ice storms and lake effect snow use icons. Other notices without a published boundary are not on the map. Official text is in English.",
         ) +
         "</p>" +
         line(
@@ -4995,6 +5268,17 @@
         .join("")
     );
   }
+  // A page about one past flood, on the gauge that measured it.
+  function pastFlood(a) {
+    if (a.name !== "Muçum") return "";
+    return (
+      '<p><a href="' +
+      t("/br/river-levels/mucum-2024", "/river-levels/mucum-2024") +
+      '">' +
+      t("A enchente de 2024, hora a hora", "The 2024 flood, hour by hour") +
+      "</a></p>"
+    );
+  }
   function detail() {
     let a = selected;
     let header =
@@ -5012,7 +5296,7 @@
     let body = "";
     if (a.k !== "city") {
       body = "<b>" + esc(summary(a)) + "</b>";
-      if (a.k === "river") body += us ? usRiverInfo(a) : measure(a);
+      if (a.k === "river") body += us ? usRiverInfo(a) : measure(a) + pastFlood(a);
       if (a.k === "rain") body += rainInfo(a);
       if (a.k === "fire")
         body += us
@@ -5203,8 +5487,9 @@
       '<button class="text" id="coverage">' +
       t("Cobertura de energia", "Power coverage") +
       "</button>" +
-      // Live reports come first. This is a yearly summary.
-      (!us && a.k === "city" && a.id ? waterTests(a) : "");
+      (!us && a.k === "city" && a.id ? outageWarn(a) : "") +
+      // Live reports come first. These are yearly summaries.
+      (!us && a.k === "city" && a.id ? waterTests(a) + waterLoss(a) : "");
     if (us) $("#coverage").hidden = true;
     else $("#coverage").onclick = utilities;
     $("#back").onclick = clear;
@@ -5469,8 +5754,8 @@
         ) +
         ": " +
         t(
-          "volumes de 2025 que a Cesan informou ao SINISA, o sistema federal de saneamento, para as sete cidades da Grande Vitória. É um dado anual, não uma leitura ao vivo. Contornos do IBGE.",
-          "volumes for 2025 that the utility Cesan reported to SINISA, the federal sanitation information system, for the seven cities of Greater Vitória. They are yearly figures, not a live reading. Outlines from IBGE.",
+          "volumes de 2025 que as empresas de água informaram ao SINISA, o sistema federal de saneamento. O painel da cidade cobre o país, e o mapa, a Grande Vitória (Cesan) e o Grande ABC (Sabesp e SAESA), com sete cidades cada. É um dado anual, não uma leitura ao vivo. Contornos do IBGE.",
+          "volumes for 2025 that water utilities reported to SINISA, the federal sanitation information system. The panel of a city covers the country, and the map covers Greater Vitória (Cesan) and Grande ABC (Sabesp and SAESA), seven cities each. They are yearly figures, not a live reading. Outlines from IBGE.",
         ) +
         "</p><p>" +
         ext(
@@ -5481,6 +5766,16 @@
         t(
           "previsão do modelo Météo-France MFWAM, servida pela Open-Meteo (CC BY 4.0) e gerada com informações do E.U. Copernicus Marine Service. Não é aviso oficial. Os critérios são da Marinha: ressaca, ondas acima de 2,5 m atingindo a costa; mar grosso, 3,0 m ou mais em área costeira.",
           "forecast from the Météo-France MFWAM model, served by Open-Meteo (CC BY 4.0) and generated using E.U. Copernicus Marine Service Information. It is not an official warning. The criteria are the Brazilian Navy’s: storm surf (ressaca), waves above 2.5 m reaching the coast; rough sea (mar grosso), 3.0 m or more in coastal areas.",
+        ) +
+        "</p><p>" +
+        ext(
+          "https://open-meteo.com/en/docs/gfs-api",
+          t("Vento e quedas de energia", "Wind and power outages"),
+        ) +
+        ": " +
+        t(
+          "previsão de rajadas do modelo NOAA GFS (gfs_seamless) para hoje, amanhã e depois de amanhã, servida pela Open-Meteo (CC BY 4.0) diretamente no navegador em 34 cidades de seis estados do Sul e Sudeste, comparada aos níveis por cidade de 2024 testados com dados da ANEEL. Hoje usa o nível de 24 h para que avisos ativos não desapareçam à meia-noite; a maioria dos avisos passa sem queda grande e a falta de aviso não indica segurança. Não dispara notificações por e-mail.",
+          "today, tomorrow and day-after-tomorrow NOAA GFS (gfs_seamless) wind-gust forecast, served by Open-Meteo (CC BY 4.0) directly in the browser for 34 cities in six South and Southeast states, compared against per-city 2024 levels tested on ANEEL records. Today uses the 1-day level so active warnings do not disappear at midnight; most warnings pass without a large outage and no warning does not mean safety. Never triggers email alerts.",
         ) +
         "</p>";
     if (us && gridMode && grid)
@@ -5543,8 +5838,8 @@
           "</p><p>" +
           (us
             ? t(
-                "A EIA publica mensalmente a geração líquida de usinas térmicas e eólicas. A demanda horária é da região de operação.",
-                "EIA reports monthly net generation for thermal plants and wind farms. Hourly demand covers the balancing area.",
+                "A EIA publica mensalmente a geração líquida de parte das usinas térmicas e eólicas e, uma vez por ano, o total final das demais. A demanda horária é da região de operação.",
+                "EIA reports monthly net generation for some thermal plants and wind farms, and a final annual total for most others. Hourly demand covers the balancing area.",
               )
             : t(
                 "A ANEEL registra a potência instalada. O ONS informa geração por usina ou conjunto e demanda por região. Pequenas usinas abaixo de 1 MW aparecem com localização aproximada.",
@@ -6852,6 +7147,7 @@
       return true;
     }
     const outlines = us && perimeters();
+    let zones;
     await Promise.all(
       feeds.map(async (k) => {
         if (k === "river") return gauges();
@@ -6878,6 +7174,8 @@
         }
         if (k === "rain") rainLayer();
         normalize();
+        if (us && k === "alert")
+          zones = loadZones(data[k]).then((added) => added && renderFeed());
         if (gridMode && grid && k === "fire") {
           main();
           draw();
@@ -6889,6 +7187,7 @@
       }),
     );
     if (await outlines) renderFeed();
+    await zones;
     checked = Date.now();
     loading = false;
     updateFooter();
@@ -6897,7 +7196,15 @@
       else loadReport(selected);
     }
   }
-  $("#refresh").onclick = () => (plantMode ? loadPlants(true) : gridMode ? (loadGrid(), refresh()) : refresh());
+  $("#refresh").onclick = () => {
+    outageWarnFailedAt = 0;
+    outageWarnMod?.reset();
+    return plantMode
+      ? loadPlants(true)
+      : gridMode
+        ? (loadGrid(), refresh())
+        : refresh();
+  };
   new ResizeObserver(() => {
     map.invalidateSize({ pan: false });
     if (plant) map.panTo(plants.wind?.farms[plant[0]]?.slice(1) || [plant[6], plant[7]], { animate: false });

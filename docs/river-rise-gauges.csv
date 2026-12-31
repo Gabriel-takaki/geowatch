@@ -1,0 +1,72 @@
+code,name,river,basin,region,attention,alert,flood,sace
+58730001,Guarani,Rio Pomba,Pomba,Southeast,300,400,500,bacia=pomba&pm=7&s=11&sr=10
+58735000,Astolfo Dutra,Rio Pomba,Pomba,Southeast,275,325,375,bacia=pomba&pm=2&s=13&sr=12
+58736000,Barra do Xopotó,Rio Xopotó,Pomba,Southeast,300,500,700,bacia=pomba&pm=5&s=15&sr=14
+58765010,Usina Maurício - Jusante,Rio Novo,Pomba,Southeast,300,400,500,bacia=pomba&pm=9&s=18&sr=19
+58770000,Cataguases,Rio Pomba,Pomba,Southeast,350,450,550,bacia=pomba&pm=1&s=7&sr=6
+58790002,Santo Antônio de Pádua II,Rio Pomba,Pomba,Southeast,240,275,310,bacia=pomba&pm=3&s=1&sr=2
+58792100,Aperibé,Rio Pomba,Pomba,Southeast,200,260,360,bacia=pomba&pm=4&s=5&sr=
+58880001,São Fidelis,Rio Paraíba do Sul,Muriaé,Southeast,400,450,500,bacia=muriae&pm=22&s=66&sr=67
+58920000,Patrocínio do Muriaé,Rio Muriaé,Muriaé,Southeast,400,450,500,bacia=muriae&pm=1&s=18&sr=61
+58930000,Carangola,Rio Carangola,Muriaé,Southeast,200,300,390,bacia=muriae&pm=2&s=20&sr=57
+58934000,Porciuncula,Rio Carangola,Muriaé,Southeast,300,370,460,bacia=muriae&pm=5&s=14&sr=58
+58940000,Itaperuna,Rio Muriaé,Muriaé,Southeast,290,340,400,bacia=muriae&pm=3&s=22&sr=59
+58960000,Cardoso Moreira,Rio Muriaé,Muriaé,Southeast,300,500,750,bacia=muriae&pm=4&s=24&sr=60
+58974000,Campos - Ponte Municipal,Rio Paraíba do Sul,Muriaé,Southeast,800,900,1040,bacia=muriae&pm=21&s=64&sr=65
+71200000,Vila Canoas,Rio Canoas,Uruguai,South,500,600,700,bacia=uruguai&pm=20&s=223&sr=222
+71350001,Encruzilhada II,Rio Canoas,Uruguai,South,400,500,600,bacia=uruguai&pm=11&s=330&sr=329
+72715000,Rio das Antas,Rio do Peixe,Uruguai,South,250,350,450,bacia=uruguai&pm=21&s=214&sr=215
+72810000,Tangará,Rio do Peixe,Uruguai,South,350,450,550,bacia=uruguai&pm=22&s=379&sr=378
+72849000,Joaçaba I,Rio do Peixe,Uruguai,South,700,800,900,bacia=uruguai&pm=24&s=192&sr=193
+73900000,Saudades,Rio Saudades,Uruguai,South,300,400,560,bacia=uruguai&pm=26&s=218&sr=219
+73960000,Barra do Chapecó Aux.,Rio Chapecó,Uruguai,South,520,630,700,bacia=uruguai&pm=52&s=326&sr=325
+74100000,Iraí,Rio Uruguai,Uruguai,South,500,600,800,bacia=uruguai&pm=37&s=188&sr=189
+74295000,Linha Jatai,Rio Iracema,Uruguai,South,600,700,800,bacia=uruguai&pm=51&s=194&sr=195
+74300000,Guatapara de Baixo,Rio das Antas,Uruguai,South,700,900,1100,bacia=uruguai&pm=50&s=186&sr=187
+74329000,Itapiranga,Rio Uruguai,Uruguai,South,500,600,730,bacia=uruguai&pm=36&s=279&sr=280
+74500000,Alto Uruguai,Rio Uruguai,Uruguai,South,1700,1900,2100,bacia=uruguai&pm=57&s=324&sr=323
+74720000,Porto Mauá,Rio Uruguai,Uruguai,South,800,950,1050,bacia=uruguai&pm=56&s=211&sr=208
+74800000,Porto Lucena,Rio Uruguai,Uruguai,South,800,900,1000,bacia=uruguai&pm=35&s=206&sr=207
+75550000,Garruchos,Rio Uruguai,Uruguai,South,1300,1400,1500,bacia=uruguai&pm=34&s=184&sr=185
+75780000,Passo São Borja,Rio Uruguai,Uruguai,South,700,800,900,bacia=uruguai&pm=33&s=202&sr=203
+75900000,Itaqui,Rio Uruguai,Uruguai,South,630,730,830,bacia=uruguai&pm=32&s=190&sr=191
+76251000,Dom Pedrito,Rio Santa Maria,Uruguai,South,940,1020,1100,bacia=uruguai&pm=68&s=328&sr=327
+76300000,Ponte Ibicui da Armada,Rio Ibicuí da Armada,Uruguai,South,400,500,590,bacia=uruguai&pm=60&s=249&sr=250
+76310000,Rosário do Sul,Rio Santa Maria,Uruguai,South,470,570,670,bacia=uruguai&pm=31&s=216&sr=217
+76560000,Manoel Viana,Rio Ibicuí,Uruguai,South,760,860,960,bacia=uruguai&pm=30&s=347&sr=346
+76742000,Passo do Osório,Arroio Caverá,Uruguai,South,760,860,960,bacia=uruguai&pm=70&s=302&sr=306
+76750000,Alegrete,Rio Ibirapuitã,Uruguai,South,750,850,970,bacia=uruguai&pm=28&s=321&sr=322
+76800000,Passo Mariano Pinto,Rio Ibicuí,Uruguai,South,750,900,1050,bacia=uruguai&pm=58&s=353&sr=352
+77150000,Uruguaiana,Rio Uruguai,Uruguai,South,650,750,850,bacia=uruguai&pm=29&s=381&sr=380
+77500000,Quaraí,Rio Quaraí,Uruguai,South,600,750,950,bacia=uruguai&pm=27&s=174&sr=175
+85400000,Dona Francisca,Rio Jacuí,Guaíba,South,,,750,bacia=guaiba&pm=64&s=67&sr=68
+85642000,Passo São Lourenço,Rio Jacuí,Guaíba,South,500,600,700,bacia=guaiba&pm=58&s=65&sr=66
+85900000,Rio Pardo,Rio Jacuí,Guaíba,South,850,1000,1250,bacia=guaiba&pm=55&s=63&sr=64
+86160000,Passo Tainhas,Rio Tainhas,Guaíba,South,300,500,1050,bacia=guaiba&pm=53&s=61&sr=62
+86472000,Linha José Júlio,Rio das Antas,Guaíba,South,650,1000,2450,bacia=guaiba&pm=50&s=59&sr=60
+86472600,Santa Tereza,Rio Taquari,Guaíba,South,600,900,1500,bacia=guaiba&pm=49&s=57&sr=58
+86500000,Passo Carreiro,Rio Carreiro,Guaíba,South,400,500,800,bacia=guaiba&pm=47&s=55&sr=56
+86510000,Muçum,Rio Taquari,Guaíba,South,500,900,1800,bacia=guaiba&pm=46&s=53&sr=54
+86560000,Linha Colombo,Rio Guaporé,Guaíba,South,400,700,1250,bacia=guaiba&pm=45&s=51&sr=52
+86720000,Encantado,Rio Taquari,Guaíba,South,500,900,1200,bacia=guaiba&pm=43&s=49&sr=50
+86780000,Barra do Fão,Rio Forqueta,Guaíba,South,400,600,1000,bacia=guaiba&pm=42&s=47&sr=48
+86879300,Estrela,Rio Taquari,Guaíba,South,1500,1700,1900,bacia=guaiba&pm=41&s=45&sr=46
+86881000,Bom Retiro do Sul - Montante,Rio Taquari,Guaíba,South,900,1200,1650,bacia=guaiba&pm=40&s=43&sr=44
+86895000,Porto Mariante,Rio Taquari,Guaíba,South,700,1100,1400,bacia=guaiba&pm=39&s=41&sr=42
+86950000,Taquari,Rio Taquari,Guaíba,South,400,650,850,bacia=guaiba&pm=38&s=39&sr=40
+87010000,Triunfo,Rio Jacuí,Guaíba,South,350,400,470,bacia=guaiba&pm=82&s=95&sr=94
+87160000,Nova Palmira,Rio Caí,Guaíba,South,200,300,470,bacia=cai&pm=111&s=148&sr=147
+87163000,Vale Real,Rio Caí,Guaíba,South,700,900,,bacia=cai&pm=131&s=202&sr=203
+87165001,Feliz,Rio Caí,Guaíba,South,500,700,,bacia=cai&pm=130&s=200&sr=199
+87168000,São Vendelino,Arroio Forromeco,Guaíba,South,220,340,,bacia=cai&pm=110&s=143&sr=144
+87168590,Bom Princípio,Rio Caí,Guaíba,South,800,970,,bacia=cai&pm=138&s=209&sr=210
+87170000,Barca do Caí,Rio Caí,Guaíba,South,500,700,1050,bacia=cai&pm=108&s=139&sr=140
+87230000,Costa do Rio Cadeia - Montante,Rio Cadeia,Guaíba,South,500,700,1000,bacia=cai&pm=109&s=141&sr=142
+87270000,Passo Montenegro,Rio Caí,Guaíba,South,300,400,600,bacia=cai&pm=107&s=137&sr=138
+87376000,Foz do Paranhana,Rio dos Sinos,Guaíba,South,450,550,700,bacia=guaiba&pm=24&s=18&sr=19
+87380000,Campo Bom,Rio dos Sinos,Guaíba,South,500,600,680,bacia=guaiba&pm=20&s=13&sr=12
+87382000,São Leopoldo,Rio dos Sinos,Guaíba,South,350,400,450,bacia=guaiba&pm=19&s=9&sr=10
+87399000,Passo das Canoas - Auxiliar,Rio Gravataí,Guaíba,South,,,475,bacia=guaiba&pm=18&s=7&sr=8
+87401750,Corsan Alvorada,Rio Gravataí,Guaíba,South,,,500,bacia=guaiba&pm=22&s=14&sr=15
+87450004,Cais Mauá C6,Rio Guaíba,Guaíba,South,190,260,300,bacia=guaiba&pm=16&s=3&sr=75
+87450020,Usina do Gasômetro,Rio Guaíba,Guaíba,South,170,210,260,bacia=guaiba&pm=72&s=81&sr=80

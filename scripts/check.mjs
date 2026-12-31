@@ -3471,6 +3471,7 @@ test("Brazilian warnings name the state when CAP omits the municipality", async 
 async function rainPage({
   country = "BR",
   rain,
+  alert,
   zoom = 5,
   edit = (code) => code,
 } = {}) {
@@ -3601,7 +3602,7 @@ async function rainPage({
               ? rain()
               : rain
             : path.startsWith("/api/")
-              ? { rows: [], at: Date.now() }
+              ? (path.startsWith("/api/alert") && alert) || { rows: [], at: Date.now() }
               : path === "/cities.json"
                 ? { 3550308: ["São Paulo", -23.55, -46.63, 11451999] }
                 : ["sp", "ce", "rj", "copel", "cpfl"].map((key) => [
@@ -3726,7 +3727,7 @@ test("a Brazilian city shows its last water test, the failures and the later tes
       };
       vm.createContext(context);
       vm.runInContext(
-        code.slice(code.indexOf("let waterBook = null"), code.indexOf("function outageShare(")) +
+        code.slice(code.indexOf("const yearBooks = {}"), code.indexOf("function waterLoss(")) +
           ";this.show = waterTests",
         context,
       );
@@ -3772,6 +3773,142 @@ test("a Brazilian city shows its last water test, the failures and the later tes
   assert.equal(box.innerHTML, "Unavailable right now.");
   down.show({ id: 1 });
   assert.equal(down.asked.length, 2, "it tries again when the panel is drawn again");
+});
+test("the panel of a city shows its water loss, and a doubt instead of an unlikely figure", async () => {
+  const code = await fs.readFile("src/app.js", "utf8"),
+    book = {
+      year: 2025,
+      liters: 364,
+      half: [28.4, 143],
+      rows: {
+        3201308: [62.1, 28.4, 876, 104426, 56608, 0, 0],
+        3205002: [38.6, 29.7, 591, 82000, 19000, 14832, 0],
+        3106200: [78.4, 78.2, 2679, 772149, 2125, 0, 1],
+        1: [91, 91, 700, 1500, 0, 0, 2],
+        2: [0.4, 0.4, 3, 130, 0, 0, 0],
+        3: [1.2, 1.2, 5, 130, 0, 0, 0],
+        4: [71.7, 71.7, 1071, 1960, 0, 0, 3],
+        5: [40, 40, 300, 50000, 0, 1500, 0],
+      },
+    },
+    page = {},
+    open = (en) => {
+      const context = {
+        locale: () => (en ? "en-US" : "pt-BR"),
+        t: (pt, english) => (en ? english : pt),
+        ext: (url, text) => "<" + url + ">" + text,
+        $: (path) => page[path],
+        selected: { k: "city" },
+        detail: () => {},
+        get: async () => book,
+      };
+      vm.createContext(context);
+      vm.runInContext(
+        code.slice(code.indexOf("const yearBooks = {}"), code.indexOf("function outageShare(")) +
+          ";this.show = (id) => waterLoss({ id })",
+        context,
+      );
+      return context.show;
+    },
+    en = open(true),
+    pt = open(false);
+  assert.match(en(1), /Loading…/);
+  assert.match(pt(1), /Carregando…/);
+  await new Promise((done) => setImmediate(done));
+  const cariacica = en(3201308);
+  assert.match(cariacica, /<b>62 of every 100 liters that stay in the city are lost<\/b><br>That is 876 liters lost a day.*average is 364, and half of the cities lose less than 143/);
+  assert.match(cariacica, /104 million m³ enter each year, and 57 million m³ go on.*28.4% of what enters.*62.1% of what stays/);
+  assert.match(cariacica, /Half of the cities lose less than 28.4%/);
+  assert.doesNotMatch(cariacica, /exceeds the water treated|in doubt<\/b>/);
+  assert.match(pt(3201308), /<b>De cada 100 litros que ficam na cidade, 62 se perdem<\/b>.*Entram 104 milhões de m³ por ano, e 57 milhões de m³ seguem.*28,4% do que entra/);
+  const summary = (text) => text.split("<details")[0];
+  assert.match(summary(pt(3205002)), /supera a tratada em 15 milhões de m³/, "a heavy caution goes next to the percentage");
+  assert.doesNotMatch(summary(pt(5)), /supera a tratada/);
+  assert.match(pt(5), /supera a tratada em 1,5 milhão de m³/);
+  const doubtful = en(3106200);
+  assert.match(doubtful, /<b>Figure in doubt<\/b><br>The reported loss is 2,679 liters.*more than three times/);
+  assert(!/\d%|of every 100/.test(summary(doubtful)), "no percentage in the summary of a doubtful figure");
+  assert.match(doubtful, /The published loss is 78.2% of what enters.*78.4% of what stays/);
+  assert.doesNotMatch(doubtful, /Half of the cities/);
+  assert.match(pt(1), /Dado em dúvida.*menos de um terço da média.*Entram 1,5 milhão de m³ por ano\. No total publicado para a cidade, nada segue/);
+  assert.match(summary(pt(4)), /Dado em dúvida.*não bate com o total publicado/);
+  assert.match(pt(4), /Entram 2 milhões de m³ por ano/, "the plural follows the rounded number");
+  assert.match(pt(2), /menos de 1 se perde</);
+  assert.match(en(2), /Less than 1 of every 100 liters that stay in the city is lost/);
+  assert.match(pt(3), /, 1 se perde</);
+  assert.match(en(9), /no complete loss figure for 2025.*does not mean/);
+  page["#waterLoss details"] = { open: true, dataset: { city: "2" } };
+  assert.match(en(2), /data-city="2" open>/);
+  assert.doesNotMatch(en(3), / open>/);
+});
+test("the panel asks for the water loss only in Brazil, and a failed file says so and is tried again", async () => {
+  const code = await fs.readFile("src/app.js", "utf8"),
+    [, line] = code.match(/\((!us && a\.k === "city" && a\.id \? .*? : "")\);/),
+    settled = () => new Promise((done) => setImmediate(done));
+  for (const answer of [() => Promise.reject(new Error("offline")), async () => ({})]) {
+    const asked = [],
+      page = { "#waterTests": {}, "#waterLoss": {} },
+      context = {
+        locale: () => "en-US",
+        t: (pt, en) => en,
+        $: (path) => page[path],
+        selected: { k: "city" },
+        detail: () => {},
+        get: (file) => (asked.push(file), answer()),
+      };
+    vm.createContext(context);
+    vm.runInContext(
+      code.slice(code.indexOf("const yearBooks = {}"), code.indexOf("function outageShare(")) +
+        ";this.panel = (us, a) => " + line,
+      context,
+    );
+    const city = { k: "city", id: 3205309 };
+    assert.equal(context.panel(true, city), "");
+    assert.equal(context.panel(false, { k: "river", id: 1 }), "");
+    assert.deepEqual(asked, []);
+    assert.match(context.panel(false, city), /id="waterTests".*Water loss.*id="waterLoss">Loading/);
+    assert.deepEqual(asked, ["/water-tests-br.json", "/water-loss-cities-br.json"]);
+    for (const file of asked) assert.equal((await request(file.slice(1))).status, 200, file);
+    await settled();
+    for (const box of Object.values(page)) assert.equal(box.innerHTML, "Unavailable right now.");
+    context.panel(false, city);
+    assert.equal(asked.length, 4, "it tries again when the panel is drawn again");
+    await settled();
+  }
+});
+test("the bundled water loss of every city is in range and marks what is out of scale", async () => {
+  const cities = await (await request("cities.json")).json(),
+    book = await (await request("water-loss-cities-br.json")).json(),
+    region = await (await request("water-loss-br.json")).json(),
+    rows = Object.entries(book.rows),
+    clear = rows.filter(([, row]) => !row[6]).map(([, row]) => row[0]).sort((a, b) => a - b);
+  assert.deepEqual(Object.keys(book).sort(), ["half", "liters", "published", "rows", "year"]);
+  assert(rows.length > 4500 && clear.length > 0.9 * rows.length);
+  assert(Math.abs(clear[clear.length >> 1] - book.half[0]) < 0.2);
+  for (const [id, row] of rows) {
+    assert(cities[id], id);
+    assert(row.length === 7 && row.every((n) => Number.isFinite(n) && n >= 0), id);
+    const [stays, published, liters, enters, passes, , doubt] = row;
+    assert(published <= stays && stays <= 100 && passes <= enters && [0, 1, 2, 3].includes(doubt), id);
+    if (doubt !== 3) assert.equal(doubt === 1, liters > 3 * book.liters, id);
+  }
+  // Figures of 2025, so that a change in the script or in the file is noticed.
+  const known = {
+    1302603: [45.2, 45.2, 667, 0], // Manaus: one utility, which buys part of its water
+    1501402: [15.5, 15.5, 357, 3], // Belém and Aracaju: a second utility took over in the year
+    2800308: [71.7, 71.7, 1071, 3],
+    2927408: [53.7, 53.7, 576, 0], // Salvador
+    3106200: [78.4, 78.2, 2679, 1], // Belo Horizonte
+    3109006: [39.4, 0.7, 265, 0], // Brumadinho: almost all of the water goes on
+    3303302: [13.1, 13, 227, 0], // Niterói: treated volumes are blank
+    3303500: [95.4, 95.4, 16911, 3], // Nova Iguaçu: the water sent on is missing from the total
+    3304557: [33.8, 33.8, 618, 3], // Rio de Janeiro
+    3550308: [33.4, 28.3, 370, 0], // São Paulo
+  };
+  for (const [id, row] of Object.entries(known))
+    assert.deepEqual([...book.rows[id].slice(0, 3), book.rows[id][6]], row, id);
+  for (const { id, stays, published, liters, enters, passes, untreated } of region.regions[0].rows)
+    assert.deepEqual(book.rows[id].slice(0, 6), [stays, published, liters, enters, passes, untreated]);
 });
 test("the bundled water tests cover known cities only and carry no address", async () => {
   const cities = await (await request("cities.json")).json(),
@@ -4281,6 +4418,49 @@ test("Civil Defense ignores repeated coordinates and rejects incomplete download
   const [row] = alerts(xml, Date.parse("2026-01-01T02:00Z"));
   assert.equal(row.paths[0].length, 4);
   assert.equal(alerts(xml, Date.parse("2026-01-01T04:00Z")).length, 0);
+});
+test("a Brazilian alert shows its official instruction once, as published", async () => {
+  const code = await fs.readFile(
+    new URL("../src/feeds.mjs", import.meta.url),
+    "utf8",
+  );
+  const alerts = vm.runInNewContext(code.split("export {")[0] + ";alerts");
+  const now = Date.now(),
+    time = (hours) => new Date(now + hours * 3600000).toISOString(),
+    advice = "* Evite o sol entre 10h e 16h;\n* Beba água.",
+    usual = "Siga as orientações da defesa civil local. Em caso de emergência, ligue 199 ou 193.",
+    long = "Evite áreas alagadas. ".repeat(300).trim(),
+    tag = (name, text) => `<${name}>${text}</${name}>`,
+    calor = tag("description", "Calor.");
+  const cases = {
+    advice: [calor + tag("instruction", advice), "Calor.", advice],
+    usual: [calor + tag("instruction", usual), "Calor.", usual],
+    long: [calor + tag("instruction", long), "Calor.", long],
+    headline: [tag("headline", "Aviso.") + tag("instruction", advice), "Aviso.", advice],
+    same: [tag("description", advice) + tag("instruction", advice), advice],
+    within: [tag("description", "Calor. " + usual) + tag("instruction", usual), "Calor. " + usual],
+    // A kept warning stored before the instruction was read has none either.
+    missing: [calor, "Calor."],
+    empty: [calor + tag("instruction", " "), "Calor."],
+    closed: [calor + "<instruction/>", "Calor."],
+    markup: [calor + tag("instruction", "&lt;img src=x&gt; 5 &amp; 6"), "Calor.", "&lt;img src=x&gt; 5 &amp; 6"],
+  };
+  const entries = Object.entries(cases).map(
+    ([id, [text]]) =>
+      `<entry><identifier>${id}</identifier><status>Actual</status><scope>Public</scope><msgType>Alert</msgType><sent>${time(-1)}</sent><expires>${time(5)}</expires>${text}<polygon>-20,-40 -21,-41 -21,-40 -20,-40</polygon></entry>`,
+  );
+  const rows = alerts("<feed>" + entries.join("") + "</feed>", now);
+  assert.equal(rows.length, entries.length);
+  const page = await rainPage({ alert: { at: now, rows } });
+  for (const [id, [, ...expected]] of Object.entries(cases)) {
+    page.open("alert" + id);
+    const [body] = page.html("#main").split("<b>Valid until ");
+    assert.deepEqual(
+      [...body.matchAll(/<p(?: [^>]*)?>([^]*?)<\/p>/g)].map(([, text]) => text),
+      expected,
+      id,
+    );
+  }
 });
 test("alert geometry is transmitted without rounding or missing vertices", async () => {
   const code = await fs.readFile(
@@ -6046,6 +6226,30 @@ test("every plant type ships a 36-frame transparent sprite", async () => {
     assert.ok(bytes[20] & 16);
   }
 });
+test("annual generation keeps its year and stays apart from the months", async () => {
+  const app = await fs.readFile("src/app.js", "utf8");
+  const source = app.slice(
+    app.indexOf("  function annualDetail(r) {"),
+    app.indexOf("  function plantDetail(r) {"),
+  );
+  const show = (id, { us = true, annual = { year: "2025", totals: { 1: 1200, 2: 0, 3: -157, w3: 90 } }, pt } = {}) =>
+    vm.runInNewContext(source + ";annualDetail", {
+      us,
+      t: (p, e) => (pt ? p : e),
+      esc: String,
+      num: String,
+      plants: { annual },
+    })([id]);
+  assert.ok(show("1").includes("<span>Net generation in 2025</span><b>1200 MWh</b>"));
+  assert.ok(show("1", { pt: true }).includes("Geração líquida em 2025"));
+  assert.ok(show("2").includes("<b>0 MWh</b>"), "zero is a reading");
+  assert.ok(!show("2").includes("Negative"));
+  assert.ok(show("3").includes("<b>-157 MWh</b>") && show("3").includes("Negative"));
+  assert.ok(show("w3").includes("<b>90 MWh</b>"), "wind and thermal units of one site stay apart");
+  assert.equal(show("4"), "", "a missing total is not zero");
+  assert.equal(show("1", { annual: null }), "", "snapshots from before this field still load");
+  assert.equal(show("1", { us: false }), "");
+});
 test("reservoir readings keep their own day and never invent storage", async () => {
   const app = await fs.readFile("src/app.js", "utf8");
   const source = app.slice(
@@ -6104,6 +6308,24 @@ test("plant lookups reject unsupported countries", async () => {
   const { plantSnapshot } = await import("../worker/cloud.mjs");
   assert.equal((await plantSnapshot("plants-elsewhere")).status, 404);
   assert.equal((await request("api/plants-de")).status, 404);
+});
+test("the refreshed dams come from the observations branch and a missing copy is an error", async () => {
+  const { plantSnapshot } = await import("../worker/cloud.mjs"),
+    original = globalThis.fetch,
+    urls = [];
+  let status = 200;
+  globalThis.fetch = async (url) => (urls.push(String(url)), new Response("{}", { status }));
+  try {
+    assert.equal((await plantSnapshot("dams-br")).status, 200);
+    status = 404;
+    assert.equal((await plantSnapshot("dams-br")).status, 503);
+    assert.equal((await request("api/dams-br")).status, 503);
+    assert.equal((await request("api/dams-us")).status, 404);
+  } finally {
+    globalThis.fetch = original;
+  }
+  assert.equal(new Set(urls).size, 1);
+  assert.match(urls[0], /\/geowatch\/observations\/dams\/br\.json$/);
 });
 test("map switch sits immediately above the layer list", async () => {
   const html = await (await request("")).text();
@@ -6501,6 +6723,106 @@ test("CPFL keeps municipalities it spells differently and drops mismatched codes
     },
   );
   assert.equal(rows.map((r) => r.id).join(), "3504602,3509601,4301701");
+});
+test("winter warnings by zone reach the map and other notices without a polygon stay out", async () => {
+  const parse = vm.runInNewContext(
+    (await fs.readFile("src/feeds.mjs", "utf8")).split("export {")[0] +
+      ";usFeed",
+  );
+  const at = Date.parse("2026-12-30T21:20:00Z");
+  const notice = (event, UGC) => ({
+    geometry: null,
+    properties: {
+      event,
+      status: "Actual",
+      effective: "2026-12-30T21:01:00Z",
+      expires: "2026-12-31T05:15:00Z",
+      geocode: { UGC },
+    },
+  });
+  const read = (...features) =>
+    parse("usalert", JSON.stringify({ features }), at).rows;
+  const warnings = ["Blizzard", "Winter Storm", "Ice Storm", "Lake Effect Snow"];
+  assert.deepEqual(
+    [...read(...warnings.map((name) => notice(name + " Warning", ["CAZ323"])))].map(
+      (r) => [r.event, ...r.zones, r.tornado].join(),
+    ),
+    warnings.map((name) => name + " Warning,CAZ323,false"),
+  );
+  for (const event of [
+    "Winter Storm Watch",
+    "Winter Weather Advisory",
+    "High Wind Warning",
+  ])
+    assert.equal(read(notice(event, ["CAZ323"])).length, 0);
+  assert.equal(read(notice("Blizzard Warning", ["CAC039", "PRZ001"])).length, 0);
+});
+test("zone outlines cover the named places, exclude enclaves and report gaps", async () => {
+  const code = await fs.readFile("src/app.js", "utf8");
+  const zones = JSON.parse(await fs.readFile("src/uszones.json", "utf8"));
+  const cut = (a, b) => code.slice(code.indexOf(a), code.indexOf(b));
+  const box = (path) => {
+    const lat = path.map((p) => p[0]),
+      lng = path.map((p) => p[1]);
+    return {
+      getSouth: () => Math.min(...lat),
+      getNorth: () => Math.max(...lat),
+      getWest: () => Math.min(...lng),
+      getEast: () => Math.max(...lng),
+      getCenter: () => ({
+        lat: (Math.min(...lat) + Math.max(...lat)) / 2,
+        lng: (Math.min(...lng) + Math.max(...lng)) / 2,
+      }),
+    };
+  };
+  let failed = false,
+    calls = 0;
+  const load = () =>
+    vm.runInNewContext(
+      "const geometry={};" +
+        cut("  function decodeLine(", "  const geometry = {}") +
+        cut("  function inAlert(", "  function overlap(") +
+        cut("  function mapZones(", "  async function usAlerts(") +
+        ";({mapZones,loadZones,inAlert})",
+      {
+        L: { latLngBounds: box },
+        ringBounds: box,
+        get: async () => {
+          calls++;
+          if (failed) throw Error("offline");
+          return zones;
+        },
+      },
+    );
+  const feed = (...codes) => ({ rows: [{ zones: codes }, { id: "polygon", paths: [] }] });
+  const app = load();
+  const yosemite = feed("CAZ323");
+  assert.equal(await app.loadZones(yosemite), true);
+  assert.equal(yosemite.partial, undefined);
+  // Tuolumne Meadows is in the warned zone. Yosemite Valley is in CAZ324, which the warning left out.
+  assert.equal(app.inAlert(yosemite.rows[0], 37.875, -119.35), true);
+  assert.equal(app.inAlert(yosemite.rows[0], 37.745, -119.593), false);
+  const [enclosing, shapes] = Object.entries(zones.zones).find(([, list]) => list.some((q) => q.length > 1));
+  const all = { rows: Object.keys(zones.zones).map((code) => ({ zones: [code] })) };
+  app.mapZones(all);
+  for (const a of all.rows) assert.ok(app.inAlert(a, a.lat, a.lng), a.zones[0]);
+  const around = feed(enclosing);
+  app.mapZones(around);
+  assert.deepEqual([...around.rows[0].holes.map((h) => h.length)], shapes.map((q) => q.length - 1));
+  const later = feed("MEZ030", "CAZ999");
+  app.mapZones(later);
+  assert.equal(later.partial, true);
+  assert.ok(later.rows[0].paths.length);
+  assert.equal(await app.loadZones(later), false);
+  assert.equal(calls, 1);
+  assert.equal(await load().loadZones({ rows: [] }), false);
+  assert.equal(await load().loadZones({ error: true }), false);
+  assert.equal(calls, 1);
+  failed = true;
+  const offline = feed("CAZ323");
+  assert.equal(await load().loadZones(offline), true);
+  assert.equal(offline.partial, true);
+  assert.equal(offline.rows[0].paths, undefined);
 });
 test("public alerts keep megaphones without painting regions, including when selected", async () => {
   const code = await fs.readFile("src/app.js", "utf8");
@@ -7324,6 +7646,115 @@ test("INMET warnings keep the official words in Portuguese and are served to the
   assert.match(code, /credentials: "omit"/);
   assert.match(code, /referrerPolicy: "no-referrer"/);
 });
+// Expected values here were worked out by hand from docs/rain-warnings.csv.
+const beforeAfter = { pt: "br/weather-warnings/before-or-after", en: "weather-warnings/before-or-after" };
+const beforeAfterPage = async (lang) => {
+  const response = await request(beforeAfter[lang]);
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  const rows = Object.fromEntries(
+    [...html.matchAll(/<details id="(r\d\d)">([\s\S]*?)<\/details>/g)].map(([, id, row]) => [id, row]),
+  );
+  return { html, rows };
+};
+const words = (html) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+const answers = (row) =>
+  ["any", "orange_or_red", "red"].map((level) => row.match(new RegExp(`<span class="${level}">([^<]*)</span>`))[1]);
+test("the rain warning page puts a warning before, over or after the hours of a disaster as the clock does", async () => {
+  const { rows } = await beforeAfterPage("en"),
+    { rows: pt } = await beforeAfterPage("pt");
+  // Petrópolis: between 17:00 and 20:00 on 15 February 2022. Yellow was sent at 10:25 and orange at 10:19 the next day.
+  assert.deepEqual(answers(rows.r01), ["6.6 to 9.6 h before", "Sent after", "None in force"]);
+  assert.deepEqual(answers(pt.r01), ["6,6 a 9,6 h antes", "Enviado depois", "Nenhum em vigor"]);
+  // The line of time has 84 hours, from 48 before the earliest hour of the disaster to 36 after it.
+  assert.match(rows.r01, /<i class="range" style="left:57.14%;width:3.57%">/);
+  assert.match(rows.r01, /<i class="yellow" style="left:49.35%;width:28.04%">/);
+  assert.match(rows.r01, /<b class="yellow" style="left:49.31%">/);
+  assert.match(rows.r01, /<b class="orange" style="left:77.76%">/);
+  // Mimoso do Sul: from 18:00 on 22 March 2024 to 06:00. Red was sent at 09:43 on 20 March, off the line, for hours that start 18 before.
+  assert.deepEqual(answers(rows.r07), ["56.3 to 68.3 h before", "56.3 to 68.3 h before", "56.3 to 68.3 h before"]);
+  assert.match(rows.r07, /<i class="red" style="left:35.71%;width:40%">/);
+  assert.equal([...rows.r07.matchAll(/<b class="red"/g)].length, 1);
+  for (const row of Object.values(rows))
+    for (const [, left, width] of row.matchAll(/left:([-\d.]+)%;width:([-\d.]+)%/g))
+      assert.ok(+left >= 0 && +width > 0 && +left + +width <= 100.01, row.slice(0, 200));
+});
+test("a rain disaster without a known hour is never shown as before or after a warning", async () => {
+  for (const [lang, unknown] of [["en", "Hour not known"], ["pt", "Hora desconhecida"]]) {
+    const { html, rows } = await beforeAfterPage(lang);
+    assert.equal(Object.keys(rows).length, 34);
+    const quiet = Object.entries(rows).filter(([, row]) => answers(row).includes(unknown));
+    // Seven river floods, three slides and floods without an accepted hour, and two seasonal floods.
+    assert.deepEqual(
+      quiet.map(([id]) => id).sort(),
+      ["r05", "r08", "r10", "r11", "r15", "r19", "r23", "r24", "r30", "r31", "r33", "r34"],
+    );
+    for (const [id, row] of quiet) {
+      assert.deepEqual(answers(row), [unknown, unknown, unknown], id);
+      assert.match(row, /<i class="day" style="left:57.14%;width:28.57%">/, id);
+      assert.doesNotMatch(row, /class="range"/, id);
+    }
+    const [first] = html.matchAll(/<section class="group"[\s\S]*?<\/section>/g);
+    assert.equal([...first[0].matchAll(/<details/g)].length, 21);
+  }
+});
+test("the counts of rain warnings stand beside those of ordinary days", async () => {
+  const { html } = await beforeAfterPage("en"),
+    levels = Object.fromEntries(
+      [...html.matchAll(/<label for="(any|orange_or_red|red)">([\s\S]*?)<\/label>/g)].map(([, id, text]) => [id, words(text)]),
+    );
+  assert.match(levels.any, /21 of 21 .*52% /);
+  assert.match(levels.orange_or_red, /15 of 21 .*20% /);
+  assert.match(levels.red, /13 of 21 .*1\.4% /);
+  // Only the largest disaster of each of the 15 spells of rain, and the 95% intervals.
+  const table = words(html.match(/<table id="counts">[\s\S]*?<\/table>/)[0]);
+  assert.match(table, /21 of 21 85 to 100% 15 of 15 80 to 100% 52%/);
+  assert.match(table, /15 of 21 50 to 86% 9 of 15 36 to 80% 20%/);
+  assert.match(table, /13 of 21 41 to 79% 7 of 15 25 to 70% 1\.4%/);
+});
+test("the text of each rain disaster lists its warnings as they were sent", async () => {
+  const { html, rows } = await beforeAfterPage("en"),
+    { html: pt } = await beforeAfterPage("pt");
+  for (const page of [html, pt]) assert.equal([...page.matchAll(/href="https:\/\/avisos\.inmet\.gov\.br\/\d+"/g)].length, 312);
+  const line = (row, number) => words(row.match(new RegExp(`<tr>(?:(?!</tr>)[\\s\\S])*/${number}"[\\s\\S]*?</tr>`))[0]);
+  assert.equal(line(rows.r01, 37827), "37827 Yellow 15 Feb, 10:25 15 Feb, 10:27 to 16 Feb, 10:00");
+  // Canceled or replaced before its start, and one whose file has no hour.
+  assert.equal(line(rows.r22, 41607), "41607 Orange 28 Dec, 09:48 Never");
+  assert.equal(line(rows.r09, 47241), "47241 Red 30 Apr, by 09:55 30 Apr, 09:55 to 30 Apr, 10:21");
+  assert.match(words(rows.r01), /Between 17:00 and 20:00 on 15 Feb 2022/);
+  assert.match(words(rows.r07), /Between 18:00 on 22 Mar 2024 and 06:00 on 23 Mar 2024/);
+  for (const row of Object.values(rows)) assert.doesNotMatch(row, /undefined|NaN|Invalid/);
+});
+test("the rain warning page says what an hour is, which day is contested and that no person has checked it", async () => {
+  const { html, rows } = await beforeAfterPage("en"),
+    { html: pt, rows: linhas } = await beforeAfterPage("pt");
+  // Seven records with an hour, and two without one, carry another day than the one the sources give. Jaboatão: record of 29 May 2022, landslides on the 28th.
+  const other = (rows, text) => Object.entries(rows).filter(([, row]) => words(row).includes(text)).map(([id]) => id).sort();
+  const moved = ["r02", "r03", "r04", "r08", "r09", "r13", "r19", "r21", "r32"];
+  assert.deepEqual(other(rows, "The official record is dated"), moved);
+  assert.deepEqual(other(linhas, "O registro oficial é de"), moved);
+  assert.match(words(rows.r02), /28 May 2022\. Two readers found this hour\. The official record is dated 29 May\./);
+  assert.match(words(rows.r02), /orange or red on 19% and red on 0%\./);
+  // These deaths were confirmed on the 5th. The official record says the 6th, a day without a warning in force.
+  assert.match(words(rows.r08), /The official record is dated 6 September, but the governor had already confirmed deaths in the town on the 5th/);
+  // The survey and the mayor give different days for Roca Sales.
+  assert.match(words(rows.r09), /geological survey dates the landslide to 2 May\. The mayor and news of 30 April/);
+  assert.match(words(html), /for the event that killed most people in the town/);
+  assert.match(words(html), /No person has checked these hours yet\./);
+  assert.match(words(pt), /Nenhuma pessoa conferiu essas horas ainda\./);
+  // The first sentence, which search results also show, does not leave out how common a warning is.
+  for (const [page, half] of [[html, "about half of ordinary days"], [pt, "cerca de metade dos dias comuns"]])
+    assert.ok(page.match(/<meta data-page name="description" content="([^"]*)"/)[1].includes(half));
+  // The file of 86 MB is not a surprise.
+  assert.match(words(rows.r27), /atlasdigital\.mdr\.gov\.br \(CSV, 86 MB\)/);
+});
+test("a reader of the current weather warnings can reach the past ones", async () => {
+  const code = await fs.readFile("src/inmet.js", "utf8");
+  for (const path of Object.values(beforeAfter)) assert.ok(code.includes(`"/${path}"`), path);
+  for (const [from, to] of [["br/weather-warnings", beforeAfter.pt], ["", beforeAfter.en], [beforeAfter.pt, beforeAfter.en], [beforeAfter.en, beforeAfter.pt]])
+    assert.ok((await (await request(from)).text()).includes(`<a href="/${to}"`), from);
+  assert.equal((await request("rain-warnings.css")).headers.get("content-type"), "text/css; charset=UTF-8");
+});
 const smokeModule = async (extra = {}) => {
   const env = { window: {}, Date, ...extra };
   vm.runInNewContext(await fs.readFile("src/smoke.js", "utf8"), env);
@@ -7781,7 +8212,8 @@ test("the dam label always dates the copy and says when it is old or missing", a
   assert.equal(label({ now: time, time: 0, rows: [] }, en), "loading…");
   assert.equal(label({ now: time, time: 0, rows: [], failed: true }, en), "unavailable");
   assert.equal(label({ now: time, time, rows }, en), "2 dams · copy from Dec 25, 2026");
-  assert.match(label({ now: time + 31 * 86400000, time, rows }, en), /may be out of date$/);
+  assert.doesNotMatch(label({ now: time + 3 * 86400000, time, rows }, en), /out of date/);
+  assert.match(label({ now: time + 4 * 86400000, time, rows }, en), /may be out of date$/);
 });
 test("the dam panel keeps its cautions, marks every level, escapes names and stops when removed", async () => {
   const { caution, levels } = await damsModule();
@@ -7811,7 +8243,9 @@ test("the dam panel keeps its cautions, marks every level, escapes names and sto
     row = { id: 1, name: "<img src=x>", city: "Mariana", state: "MG", level: "alert", risk: "Alta", damage: "Alta", lat: -20, lng: -43 },
     rows = [row, { ...row, id: 2, name: "Other", level: "emergency3" }],
     group = { addTo: () => group, clearLayers() {}, remove() {} };
-  let fail = true;
+  let fail = true,
+    refreshed = true,
+    liveDay = "2026-12-30";
   const start = await damsModule({
       AbortController,
       AbortSignal,
@@ -7820,7 +8254,12 @@ test("the dam panel keeps its cautions, marks every level, escapes names and sto
       document: { createElement: () => node, querySelector: () => ({ before() {} }) },
       fetch: async (url, options) => {
         calls.push([url, options.signal]);
-        return { ok: !fail, status: 500, json: async () => ({ at: "2026-12-25", rows }) };
+        const live = url === "/api/dams-br";
+        return {
+          ok: !fail && (refreshed || !live),
+          status: 500,
+          json: async () => ({ at: live ? liveDay : "2026-12-25", rows }),
+        };
       },
       L: {
         layerGroup: () => group,
@@ -7839,7 +8278,7 @@ test("the dam panel keeps its cautions, marks every level, escapes names and sto
         },
       },
     }),
-    overlay = start(
+    open = () => start(
       { getPane: () => ({ style: {} }) },
       {
         t: (_, e) => e,
@@ -7848,13 +8287,15 @@ test("the dam panel keeps its cautions, marks every level, escapes names and sto
         close() {},
       },
     ),
+    overlay = open(),
     settle = () => new Promise((done) => setImmediate(done));
   await settle();
   assert.equal(node.children[1].textContent, "unavailable");
   assert.equal(timers[0][1], 60000);
   fail = false;
   await timers[0][0]();
-  assert.equal(calls[1][0], "/dams-br.json");
+  assert.deepEqual(calls.map(([url]) => url), ["/api/dams-br", "/dams-br.json", "/api/dams-br", "/dams-br.json"]);
+  assert.match(node.children[1].textContent, /copy from Dec 30, 2026/);
   assert.equal(node.children[5].textContent, caution((_, e) => e));
   assert(marks[1].offset > marks[0].offset);
   assert(!marks[0].text().includes("<img"));
@@ -7864,8 +8305,20 @@ test("the dam panel keeps its cautions, marks every level, escapes names and sto
   node.children[4].onclick();
   assert(!dialogs[0][1].includes("<img") && dialogs[0][1].includes("&lt;img"));
   overlay.remove();
-  assert.equal(calls[1][1].aborted, true);
+  assert.equal(calls[2][1].aborted, true);
   assert.equal(node.isConnected, false);
+  for (const [available, day, shown] of [
+    [false, "2026-12-30", "Dec 25"],
+    [true, "2026-12-01", "Dec 25"],
+    [true, "2026-12-30", "Dec 30"],
+  ]) {
+    refreshed = available;
+    liveDay = day;
+    node.isConnected = true;
+    open();
+    await settle();
+    assert(node.children[1].textContent.includes("copy from " + shown + ", 2026"));
+  }
 });
 test("mining dams load on request, in Brazil only, and never feed alerts", async () => {
   const app = await fs.readFile("src/app.js", "utf8"),
@@ -7876,8 +8329,10 @@ test("mining dams load on request, in Brazil only, and never feed alerts", async
   assert.match(app, /damsOn = false;\s+async function toggleDams/);
   assert.match(app, /dams:\s*toggleDams\b/);
   assert(!code.includes("geo.anm.gov.br"));
-  for (const file of ["src/feeds.mjs", "cloudflare/notify.mjs", "cloudflare/poll.mjs"])
+  for (const file of ["cloudflare/notify.mjs", "cloudflare/poll.mjs"])
     assert(!(await fs.readFile(file, "utf8")).includes("dams"));
+  const { origins } = await import("../worker/cloud.mjs");
+  assert(!Object.keys(origins).some((key) => key.includes("dam")));
   assert.equal(
     (await request("dams.js")).headers.get("content-type"),
     "application/javascript; charset=UTF-8",
@@ -7892,10 +8347,30 @@ test("the bundled water loss gives both percentages and keeps the doubtful city 
   const { color, describe, label, parse, table } = await waterLossModule(),
     body = await (await request("water-loss-br.json")).json(),
     { year, regions } = parse(body),
-    [{ place, rows }] = regions,
+    [{ place, rows }, abc] = regions,
     data = { year, rows },
     en = (_, e) => e,
     byName = Object.fromEntries(data.rows.map((row) => [row.name, row]));
+  assert.equal(regions.length, 2);
+  assert.equal(en(...abc.place), "in Grande ABC");
+  assert.deepEqual(
+    Array.from(abc.rows, (row) => row.name),
+    [
+      "Diadema",
+      "São Bernardo do Campo",
+      "Mauá",
+      "Santo André",
+      "Rio Grande da Serra",
+      "Ribeirão Pires",
+      "São Caetano do Sul",
+    ],
+  );
+  const abcByName = Object.fromEntries(abc.rows.map((row) => [row.name, row]));
+  assert.deepEqual([abcByName["São Bernardo do Campo"].published, abcByName["São Bernardo do Campo"].stays], [24.5, 38.1]);
+  assert.deepEqual([abcByName["Rio Grande da Serra"].published, abcByName["Rio Grande da Serra"].stays], [15.4, 25.8]);
+  assert.equal(abcByName["São Caetano do Sul"].utility, "SAESA");
+  assert.equal(abcByName["Santo André"].utility, "Sabesp");
+  assert(!abc.rows.some((row) => row.untreated));
   assert.deepEqual(
     Array.from(data.rows, (row) => row.name),
     ["Cariacica", "Viana", "Fundão", "Guarapari", "Vitória", "Vila Velha", "Serra"],
@@ -7929,27 +8404,20 @@ test("the bundled water loss gives both percentages and keeps the doubtful city 
   ])
     assert.throws(() => parse({ ...body, regions: [{ place, rows: [{ ...first, ...wrong }] }] }), /Unreadable/);
 });
-test("a second region keeps its own order, utilities and title, and the panel follows the map", async () => {
-  const { caution, nearest, parse } = await waterLossModule(),
+test("the bundled regions keep their own order, utilities and title, and the panel follows the map", async () => {
+  const { caution, nearest, parse, together } = await waterLossModule(),
     body = await (await request("water-loss-br.json")).json(),
-    [here] = body.regions,
-    move = (row, i) => ({
-      ...row,
-      utility: i ? "Other" : "Local",
-      at: [row.at[0] - 3, row.at[1] - 6],
-      rings: row.rings.map((ring) => ring.map(([y, x]) => [y - 3, x - 6])),
-    }),
-    { regions } = parse({ ...body, regions: [here, { place: ["ali", "there"], rows: here.rows.map(move).reverse() }] }),
+    { regions } = parse(body),
     en = (_, e) => e;
   assert.equal(regions.length, 2);
-  assert.deepEqual(
-    Array.from(regions[1].rows, (row) => row.name),
-    Array.from(regions[0].rows, (row) => row.name),
-  );
   assert.equal(nearest(regions, { lat: -20.3, lng: -40.4 }), regions[0]);
-  assert.equal(nearest(regions, { lat: -23, lng: -46 }), regions[1]);
+  assert.equal(nearest(regions, { lat: -23.66, lng: -46.53 }), regions[1]);
   assert.match(caution(regions[0].rows, en), /by Cesan, not a live/);
-  assert.match(caution(regions[1].rows, en), /by Local, Other, not a live/);
+  assert.match(caution(regions[1].rows, en), /by Sabesp, SAESA, not a live/);
+  assert.match(
+    together(regions[1].rows, en),
+    /^Together, the 7 cities lose 36\.0% of the water that stays in them: 100 of 278 million m³ a year\..* is counted in\.$/,
+  );
 });
 test("the cities together lose the same share wherever a shared pipe is counted", async () => {
   const { parse, together } = await waterLossModule(),
@@ -7969,10 +8437,13 @@ test("the cities together lose the same share wherever a shared pipe is counted"
 });
 test("a click on the water loss map finds the city under it", async () => {
   const { inside } = await waterLossModule(),
-    [{ rows }] = (await (await request("water-loss-br.json")).json()).regions,
+    regions = (await (await request("water-loss-br.json")).json()).regions,
+    rows = regions.flatMap(({ rows }) => rows),
     at = (lat, lng) => rows.filter((row) => inside(row, { lat, lng })).map((row) => row.name);
   assert.deepEqual(at(-20.2632, -40.4165), ["Cariacica"]);
   assert.deepEqual(at(-20.6772, -40.5093), ["Guarapari"]);
+  assert.deepEqual(at(-23.6263, -46.5662), ["São Caetano do Sul"]);
+  assert.deepEqual(at(-23.6624, -46.5228), ["Santo André"]);
   assert.deepEqual(at(-20.3, -40.1), []);
   for (const row of rows) assert(inside(row, { lat: row.at[0], lng: row.at[1] }), row.name);
 });
@@ -7980,9 +8451,12 @@ test("the water loss panel retries, selects a city, escapes names and stops when
   const element = () => ({
       children: Array.from({ length: 7 }, () => ({ textContent: "" })),
       link: { textContent: "" },
+      picker: { setAttribute() {} },
       classList: { toggle() {} },
       isConnected: true,
-      querySelector() {
+      querySelector(query) {
+        if (query === "select") return this.picker;
+        if (query === "label strong") return this.children[0];
         return this.link;
       },
       remove() {
@@ -8085,8 +8559,16 @@ test("the water loss panel retries, selects a city, escapes names and stops when
   center = { lat: 60, lng: 60 };
   events.moveend();
   assert.equal(node.children[0].textContent, "Water loss far away");
+  assert.equal(node.picker.selectedIndex, 1);
+  assert.match(node.picker.innerHTML, /Water loss here.*Water loss far away/);
   assert.equal(node.children[3].textContent, "", "the city chosen in the other region is let go");
   assert.equal(styles.at(-1).weight, 1.5);
+  node.picker.selectedIndex = 0;
+  node.picker.onchange();
+  assert.equal(fits, 1);
+  assert.equal(node.children[0].textContent, "Water loss here");
+  events.moveend();
+  assert.equal(node.picker.selectedIndex, 1);
   events.click({ latlng: { lat: 5, lng: 5 } });
   assert.equal(node.children[0].textContent, "Water loss here");
   assert(!dialogs[0][1].includes("<img") && dialogs[0][1].includes("&lt;img"));
@@ -8423,4 +8905,374 @@ test("US wind profiles keep EIA IDs, annual dates and verified counts distinct",
   }
   assert.ok(br.sites.every((r) => !r.id.startsWith("w")));
   assert.equal((await request("api/turbines-br")).status, 404);
+});
+
+test("wind outage warning table covers 34 South and Southeast cities in cities.json", async () => {
+  const cities = await (await request("cities.json")).json(),
+    resp = await request("outage-warning-br.json");
+  assert.equal(resp.headers.get("content-type"), "application/json; charset=UTF-8");
+  const book = await resp.json(),
+    rows = Object.entries(book.cities);
+  assert.equal(book.year, 2024);
+  assert.equal(rows.length, 34);
+  assert.deepEqual(book.cities["3547809"], [50.4, 49.7]);
+  assert.deepEqual(book.cities["3550308"], [46.4, 48.2]);
+  assert.deepEqual(book.cities["3552205"], [50.8, 55.8]);
+  assert.deepEqual(book.cities["4106902"], [48.6, 51.8]);
+  const southSoutheast = new Set(["31", "32", "33", "35", "41", "42", "43"]);
+  for (const [id, pair] of rows) {
+    assert(cities[id], id);
+    assert(southSoutheast.has(id.slice(0, 2)), id);
+    assert(Array.isArray(pair) && pair.length === 2, id);
+    assert(pair.every((v) => Number.isFinite(v) && v >= 25 && v <= 85), id);
+  }
+  const app = await fs.readFile("src/app.js", "utf8"),
+    match = app.match(/const outageWarnCities = new Set\(\[([^\]]+)\]\)/);
+  assert(match, "outageWarnCities gate exists in src/app.js");
+  const gated = [...match[1].matchAll(/"(\d{7})"/g)].map((m) => m[1]).sort();
+  assert.deepEqual(gated, Object.keys(book.cities).sort());
+});
+
+test("wind outage warning evaluates GFS gusts, caches, handles gaps/rollover, and never labels quiet days safe", async () => {
+  const source = await fs.readFile("src/outage-warning.js", "utf8"),
+    fetchCalls = [],
+    makeForecastBody = (gusts, extra = {}) => ({
+      latitude: -23.625,
+      longitude: -46.5,
+      daily_units: { wind_gusts_10m_max: "km/h" },
+      daily: {
+        time: ["2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"],
+        wind_gusts_10m_max: gusts,
+      },
+      ...extra,
+    }),
+    sandbox = {
+      window: {},
+      URLSearchParams,
+      Date,
+      Intl,
+      AbortSignal,
+      fetch: async (url, opts) => {
+        fetchCalls.push({ url, opts });
+        return {
+          ok: true,
+          json: async () => makeForecastBody([28.0, 54.2, 31.4, 29.0]),
+        };
+      },
+    };
+  vm.createContext(sandbox);
+  vm.runInContext(source, sandbox);
+  const factory = sandbox.window.geowatchOutageWarning,
+    { parseConfig, forecastUrl, brazilDate, parseForecast, evaluate, renderResult } =
+      factory.test;
+
+  assert.throws(() => parseConfig({}));
+  assert.throws(() => parseConfig({ year: 2024, cities: { bad: [40, 40] } }));
+  assert.throws(() => parseConfig({ year: 2024, cities: { "3547809": [10, 40] } }));
+  assert.throws(() =>
+    parseForecast(makeForecastBody([25, 30, 35, 40], { daily_units: { wind_gusts_10m_max: "mp/h" } }), -23.67, -46.54),
+  );
+  assert.throws(() =>
+    parseForecast(makeForecastBody([25, 30, 35, 40], { latitude: -10.0, longitude: -46.5 }), -23.67, -46.54),
+  );
+  assert.throws(() =>
+    parseForecast({ daily_units: { wind_gusts_10m_max: "km/h" }, daily: { time: ["2026-12-30"], wind_gusts_10m_max: [null] } }),
+  );
+
+  // 01:30 UTC on Dec 31 is Dec 30 22:30 in America/Sao_Paulo
+  const lateBrazilMs = Date.parse("2026-12-31T01:30:00Z");
+  assert.equal(brazilDate(lateBrazilMs, 0), "2026-12-30");
+  assert.equal(brazilDate(lateBrazilMs, 1), "2026-12-31");
+  assert.equal(brazilDate(lateBrazilMs, 2), "2027-01-01");
+
+  const gfsUrl = new URL(forecastUrl(-23.6737, -46.5432));
+  assert.equal(gfsUrl.origin + gfsUrl.pathname, "https://api.open-meteo.com/v1/gfs");
+  assert.equal(gfsUrl.searchParams.get("daily"), "wind_gusts_10m_max");
+  assert.equal(gfsUrl.searchParams.get("models"), "gfs_seamless");
+  assert.equal(gfsUrl.searchParams.get("wind_speed_unit"), "kmh");
+  assert.equal(gfsUrl.searchParams.get("timezone"), "America/Sao_Paulo");
+  assert.equal(gfsUrl.searchParams.get("forecast_days"), "4");
+
+  const byDay = parseForecast(makeForecastBody([25.0, 50.4, 52.0, 29.0]), -23.6737, -46.5432);
+  // Exact threshold equality (50.4 === 50.4) and tomorrow + day-after alerting (today quiet)
+  const both = evaluate([50.4, 49.7], byDay, lateBrazilMs);
+  assert.equal(both.active, true);
+  assert.equal(both.incomplete, false);
+  assert.equal(both.days.length, 3);
+  assert.equal(both.days[0].lead, 0);
+  assert.equal(both.days[0].alert, false);
+  assert.equal(both.days[1].alert, true);
+  assert.equal(both.days[2].alert, true);
+
+  // Midnight rollover on storm day: 90 km/h on Dec 31 must stay active at Dec 31 00:05 BRT as "Today"
+  const stormByDay = parseForecast(makeForecastBody([25.0, 90.0, 28.0, 26.0]), -23.6737, -46.5432);
+  const beforeMidnight = evaluate([50.4, 49.7], stormByDay, Date.parse("2026-12-31T02:50:00Z")); // Dec 30 23:50 BRT
+  const afterMidnight = evaluate([50.4, 49.7], stormByDay, Date.parse("2026-12-31T03:05:00Z")); // Dec 31 00:05 BRT
+  assert.equal(beforeMidnight.active, true);
+  assert.equal(beforeMidnight.days[1].alert, true); // Tomorrow (Dec 31)
+  assert.equal(afterMidnight.active, true);
+  assert.equal(afterMidnight.days[0].alert, true); // Today (Dec 31)
+
+  // Day-2-only alert
+  const day2Only = evaluate([60.0, 49.7], byDay, lateBrazilMs);
+  assert.equal(day2Only.active, true);
+  assert.equal(day2Only.days[0].alert, false);
+  assert.equal(day2Only.days[1].alert, false);
+  assert.equal(day2Only.days[2].alert, true);
+
+  // Quiet across all three days
+  const quiet = evaluate([60.0, 60.0], byDay, lateBrazilMs);
+  assert.equal(quiet.active, false);
+  assert.equal(quiet.incomplete, false);
+
+  // Partial forecast (missing day 2) must NEVER claim all-clear for all three days
+  const partialByDay = parseForecast(makeForecastBody([25.0, 31.0, null, null]), -23.6737, -46.5432);
+  const partialQuiet = evaluate([50.4, 49.7], partialByDay, lateBrazilMs);
+  assert.equal(partialQuiet.active, false);
+  assert.equal(partialQuiet.incomplete, true);
+
+  const partialActive = evaluate([30.0, 49.7], partialByDay, lateBrazilMs);
+  assert.equal(partialActive.active, true);
+  assert.equal(partialActive.incomplete, true);
+
+  const ext = (u, label) => `<a href="${u}">${label}</a>`;
+  const stamp = () => "Dec 30, 22:30 BRT";
+  const enCtx = { t: (_pt, en) => en, locale: () => "en-US", stamp, ext, open: true };
+  const ptCtx = { t: (pt, _en) => pt, locale: () => "pt-BR", stamp, ext, open: false };
+
+  const bothEn = renderResult("3547809", 2024, both, lateBrazilMs, enCtx);
+  assert.match(bothEn, /class="wind-alert"/);
+  assert.doesNotMatch(bothEn, /class="medical"/);
+  assert.match(bothEn, /Strong wind forecast\./);
+  assert.match(bothEn, /most of these alerts pass without one/);
+  assert.match(bothEn, /50\.4 km\/h<br>Day after tomorrow/);
+  assert.match(bothEn, /9th highest of 347 archived 2024 days/);
+  assert.match(bothEn, /<details class="projection" data-city="3547809" open>/);
+  assert.match(bothEn, /Checked Dec 30, 22:30 BRT/);
+
+  const afterMidnightEn = renderResult("3547809", 2024, afterMidnight, Date.parse("2026-12-31T03:05:00Z"), enCtx);
+  assert.match(afterMidnightEn, /class="wind-alert"/);
+  assert.match(afterMidnightEn, /Today \(Dec 31\) · 90 km\/h/);
+
+  const quietEn = renderResult("3547809", 2024, quiet, lateBrazilMs, enCtx);
+  assert.doesNotMatch(quietEn, /class="wind-alert"/);
+  const quietVisibleEn = quietEn.split("<details")[0];
+  assert.match(quietVisibleEn, /No strong-wind warning for today, tomorrow or the day after\./);
+  assert.match(quietVisibleEn, /Most large outages happen without one\./);
+  assert.match(quietEn, /Today uses the 1-day level so an active warning does not disappear at midnight/);
+  assert.doesNotMatch(quietEn, /\bsafe\b|low risk/i);
+
+  const partialQuietEn = renderResult("3547809", 2024, partialQuiet, lateBrazilMs, enCtx);
+  assert.doesNotMatch(partialQuietEn, /for today, tomorrow or the day after/);
+  assert.match(partialQuietEn, /No strong-wind warning for today or tomorrow; the forecast for the day after tomorrow is unavailable\./);
+  assert.match(partialQuietEn, /Day after tomorrow \(Jan 1\): forecast unavailable/);
+
+  const partialActiveEn = renderResult("3547809", 2024, partialActive, lateBrazilMs, enCtx);
+  assert.match(partialActiveEn, /Strong wind forecast\./);
+  assert.match(partialActiveEn, /The forecast for the day after tomorrow is unavailable\./);
+
+  const quietPt = renderResult("3547809", 2024, quiet, lateBrazilMs, ptCtx);
+  assert.match(quietPt.split("<details")[0], /Sem aviso de vento forte para hoje, amanhã ou depois\. A maioria das quedas grandes ocorre sem aviso\./);
+  assert.doesNotMatch(quietPt, /\bsegur[oa]\b|baixo risco/i);
+
+  // Stateful controller: privacy fetch, region gate, cache TTL, midnight BRT rollover, reset, invalid coords, loadBook retry
+  let now = Date.parse("2026-12-31T02:45:00Z"); // 23:45 BRT Dec 30
+  const updateIds = [];
+  const book = { year: 2024, cities: { "3547809": [50.4, 49.7] } };
+  const ctrl = factory({
+    get: async () => book,
+    t: (_pt, en) => en,
+    locale: () => "en-US",
+    stamp,
+    ext,
+    onUpdate: (id) => updateIds.push(id),
+    now: () => now,
+  });
+  const settle = () => new Promise((r) => setImmediate(r));
+  const santoAndre = { id: "3547809", lat: -23.6737, lng: -46.5432 };
+  const fortaleza = { id: "2304400", lat: -3.7319, lng: -38.5267 };
+
+  assert.equal(ctrl.show(santoAndre), "");
+  await settle();
+  assert.deepEqual(updateIds, [undefined]);
+  assert.equal(ctrl.show(fortaleza), "");
+  assert.equal(fetchCalls.length, 0);
+
+  // First fetch for calibrated city
+  assert.match(ctrl.show(santoAndre), /Loading wind forecast/);
+  await settle();
+  assert.equal(fetchCalls.length, 1);
+  assert.equal(updateIds.at(-1), "3547809");
+  assert.equal(fetchCalls[0].opts.credentials, "omit");
+  assert.equal(fetchCalls[0].opts.referrerPolicy, "no-referrer");
+  assert.match(ctrl.show(santoAndre), /Strong wind forecast\./);
+
+  // Cached 10 min later on same BRT calendar day (23:55 BRT)
+  now += 10 * 60000;
+  assert.match(ctrl.show(santoAndre), /Strong wind forecast\./);
+  assert.equal(fetchCalls.length, 1);
+
+  // Midnight BRT rollover (00:05 BRT Dec 31 — only 20 min old, still inside 30m TTL!) must invalidate cache
+  now += 10 * 60000;
+  assert.match(ctrl.show(santoAndre), /Loading wind forecast/);
+  await settle();
+  assert.equal(fetchCalls.length, 2);
+
+  // Manual reset clears cache immediately
+  ctrl.reset();
+  assert.match(ctrl.show(santoAndre), /Loading wind forecast/);
+  await settle();
+  assert.equal(fetchCalls.length, 3);
+
+  // Invalid coordinates must never throw or permanently wedge pending
+  const badCoordCtrl = factory({
+    get: async () => book,
+    t: (_pt, en) => en,
+    locale: () => "en-US",
+    stamp,
+    ext,
+    onUpdate: () => {},
+    now: () => now,
+  });
+  badCoordCtrl.show(santoAndre);
+  await settle();
+  const badHtml = badCoordCtrl.show({ id: "3547809", lat: NaN, lng: -46.5 });
+  assert.match(badHtml, /Forecast unavailable right now\./);
+  badCoordCtrl.reset();
+  assert.match(badCoordCtrl.show(santoAndre), /Loading wind forecast/);
+
+  // loadBook failure notifies UI and renders "unavailable" instead of silent empty panel, then retries after backoff
+  let bookAttempts = 0,
+    bookUpdates = 0;
+  const flakyBook = factory({
+    get: async () => {
+      bookAttempts++;
+      if (bookAttempts === 1) throw Error("offline");
+      return book;
+    },
+    t: (_pt, en) => en,
+    locale: () => "en-US",
+    stamp,
+    ext,
+    onUpdate: () => bookUpdates++,
+    now: () => now,
+  });
+  assert.equal(flakyBook.show(santoAndre), "");
+  await settle();
+  assert.equal(bookAttempts, 1);
+  assert.equal(bookUpdates, 1);
+  assert.match(flakyBook.show(santoAndre), /Forecast unavailable right now\./);
+  assert.equal(bookAttempts, 1, "honors 1-minute backoff on book failure");
+  now += 61000;
+  assert.equal(flakyBook.show(santoAndre), "");
+  await settle();
+  assert.equal(bookAttempts, 2);
+  assert.equal(bookUpdates, 2);
+
+  // City fetch failure backoff + reset override
+  let failFetches = 0;
+  const failing = factory({
+    get: async () => book,
+    fetchJson: async () => {
+      failFetches++;
+      throw Error("offline");
+    },
+    t: (_pt, en) => en,
+    locale: () => "en-US",
+    stamp,
+    ext,
+    onUpdate: () => {},
+    now: () => now,
+  });
+  failing.show(santoAndre);
+  await settle();
+  failing.show(santoAndre);
+  await settle();
+  assert.equal(failFetches, 1);
+  assert.match(failing.show(santoAndre), /Forecast unavailable right now\./);
+  assert.equal(failFetches, 1, "does not hammer during 1-minute backoff");
+  failing.reset();
+  assert.match(failing.show(santoAndre), /Loading wind forecast/);
+  await settle();
+  assert.equal(failFetches, 2, "reset overrides failure backoff");
+});
+
+test("wind outage warning loads lazily only for the 34 cities, isolates cross-city updates, and never touches Worker or alerts", async () => {
+  const app = await fs.readFile("src/app.js", "utf8"),
+    html = await fs.readFile("src/index.html", "utf8"),
+    css = await fs.readFile("src/style.css", "utf8");
+  assert(!html.includes("outage-warning"));
+  assert.equal(app.match(/\/outage-warning\.js/g).length, 1);
+  assert.match(app, /!us && a\.k === "city" && a\.id \? outageWarn\(a\) : ""/);
+  assert.match(css, /main \.wind-alert/);
+  assert.equal(
+    (await request("outage-warning.js")).headers.get("content-type"),
+    "application/javascript; charset=UTF-8",
+  );
+  for (const file of [
+    "src/feeds.mjs",
+    "cloudflare/notify.mjs",
+    "cloudflare/poll.mjs",
+  ]) {
+    const content = await fs.readFile(file, "utf8");
+    assert(!content.includes("outage-warning"), file);
+    assert(!content.includes("open-meteo"), file);
+  }
+
+  // Execute the real outageWarn + loadOutageWarn wiring from src/app.js in a VM
+  const slice = app
+    .slice(app.indexOf("const outageWarnCities = new Set("), app.indexOf("function powerInfo("))
+    .replace(/\bimport\(/g, "loadMod(");
+  let capturedOnUpdate = null,
+    imported = 0,
+    redrawn = 0;
+  const ctx = {
+    us: false,
+    selected: { k: "city", id: "2304400" },
+    stream: { signal: new AbortController().signal },
+    Date,
+    Set,
+    String,
+    $: () => null,
+    get: async () => ({}),
+    t: (_p, e) => e,
+    locale: () => "en-US",
+    stamp: () => "now",
+    ext: (u, s) => s,
+    detail: () => redrawn++,
+    window: {},
+    loadMod: async () => {
+      imported++;
+      ctx.window.geowatchOutageWarning = ({ onUpdate }) => {
+        capturedOnUpdate = onUpdate;
+        return { show: (c) => "shown:" + c.id, reset: () => {} };
+      };
+    },
+  };
+  vm.createContext(ctx);
+  vm.runInContext(slice + ";this.outageWarn = outageWarn;", ctx);
+  const settle = () => new Promise((r) => setImmediate(r));
+
+  // Uncalibrated city (Fortaleza): zero dynamic import, zero redraw
+  assert.equal(ctx.outageWarn({ id: "2304400" }), "");
+  await settle();
+  assert.equal(imported, 0);
+  assert.equal(redrawn, 0);
+
+  // Calibrated city (Santo Andre): imports once and redraws when still selected
+  ctx.selected = { k: "city", id: "3547809" };
+  assert.equal(ctx.outageWarn({ id: "3547809" }), "");
+  await settle();
+  assert.equal(imported, 1);
+  assert.equal(redrawn, 1);
+  assert.equal(ctx.outageWarn({ id: "3547809" }), "shown:3547809");
+
+  // Switching to Fortaleza before Sao Paulo finishes must NOT clobber Fortaleza DOM
+  ctx.selected = { k: "city", id: "2304400" };
+  capturedOnUpdate("3550308");
+  assert.equal(redrawn, 1);
+  // Updating currently selected city DOES redraw
+  ctx.selected = { k: "city", id: "3550308" };
+  capturedOnUpdate("3550308");
+  assert.equal(redrawn, 2);
 });

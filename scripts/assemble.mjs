@@ -6,6 +6,8 @@ const assets = {};
 for (let file of [
   "index.html",
   "app.js",
+  "mucum-2024.js",
+  "mucum-2024.css",
   "satellite.js",
   "routes.js",
   "weather.js",
@@ -15,7 +17,9 @@ for (let file of [
   "dams.js",
   "water-loss.js",
   "waves.js",
+  "outage-warning.js",
   "style.css",
+  "rain-warnings.css",
   "leaflet.css",
   "leaflet.js",
   "licenses.txt",
@@ -30,12 +34,14 @@ for (let file of [
   "icon.svg",
   "municipal.json",
   "water-tests-br.json",
+  "outage-warning-br.json",
   "reaches.json",
   "channels.json",
   "risk-sp.json",
   "risk-ibge.json",
   "dams-br.json",
   "water-loss-br.json",
+  "water-loss-cities-br.json",
   "grid.json",
   "grid-us.json",
   ...fs.readdirSync("src").filter((f) => /^regional-(us|br)(-[-0-9_]+)?\.json$/.test(f)),
@@ -57,6 +63,7 @@ for (let file of [
   "tokens.webp",
   "uscountyindex.json",
   "uscounties.json",
+  "uszones.json",
   "us-dme.json",
 ]) {
   const mime = {
@@ -103,11 +110,11 @@ for (const path of Object.keys(assets)) {
   }
   fs.copyFileSync(
     "src/" + name,
-    output + "/" + (name === "app.js" ? "geowatch-v38.js" : name),
+    output + "/" + (name === "app.js" ? "geowatch-v39.js" : name),
   );
 }
 // Keep the last HTML release usable while caches roll over.
-for (const version of [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37])
+for (const version of [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38])
   fs.copyFileSync("src/app.js", output + "/geowatch-v" + version + ".js");
 const stations = JSON.parse(read("backup.json")).river.rows.map((r) => r.q);
 fs.writeFileSync(

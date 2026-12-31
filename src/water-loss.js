@@ -188,7 +188,7 @@
     pane.style.zIndex = 240;
     node.id = "waterloss";
     node.innerHTML =
-      '<strong></strong><strong role="status"></strong><div></div><small aria-live="polite"></small><button type="button"></button><small></small><a href="' +
+      '<label><strong></strong><select hidden></select></label><strong role="status"></strong><div></div><small aria-live="polite"></small><button type="button"></button><small></small><a href="' +
       site +
       '" target="_blank" rel="noopener"><u></u></a>';
     document.querySelector("#mapTools").before(node);
@@ -200,8 +200,16 @@
       fillColor: color(row),
       fillOpacity: row.untreated ? 0.4 : 0.6,
     });
-    const title = () =>
-      t("Perda de água", "Water loss") + (region.place ? " " + t(...region.place) : "");
+    const heading = node.querySelector("label strong");
+    const picker = node.querySelector("select");
+    const title = (area = region) =>
+      t("Perda de água", "Water loss") + (area.place ? " " + t(...area.place) : "");
+    picker.onchange = () => {
+      const area = data.regions[picker.selectedIndex];
+      if (!area || area === region) return;
+      changeRegion(area);
+      show(true);
+    };
     function select(row) {
       picked = row;
       region = data.regions.find(({ rows }) => rows.includes(row));
@@ -279,6 +287,9 @@
     function follow() {
       if (data.regions.length < 2) return;
       const next = nearest(data.regions, map.getCenter());
+      changeRegion(next);
+    }
+    function changeRegion(next) {
       if (next === region) return;
       const left = picked;
       region = next;
@@ -288,11 +299,18 @@
     }
     function render() {
       if (!node.isConnected) return;
-      const [head, state, list, facts, more, note] = node.children,
+      const [, state, list, facts, more, note] = node.children,
         put = (line, text) => {
           if (line.textContent !== text) line.textContent = text;
         };
-      put(head, title());
+      put(heading, title());
+      picker.hidden = data.regions.length < 2;
+      if (!picker.hidden) {
+        picker.setAttribute("aria-label", t("Escolher região", "Choose region"));
+        const options = data.regions.map(area => "<option>" + esc(title(area)) + "</option>").join("");
+        if (picker.html !== options) picker.innerHTML = picker.html = options;
+        picker.selectedIndex = data.regions.indexOf(region);
+      }
       put(state, label({ year: data.year, rows: region.rows, failed: fails > 0 }, t));
       const html = data.year ? table(region.rows, { t, esc }) : "";
       if (list.html !== html) list.innerHTML = list.html = html;
@@ -304,13 +322,14 @@
       put(node.querySelector("u"), t("Fonte: SINISA", "Source: SINISA"));
       if (data.year) write();
     }
-    function show() {
+    function show(force = false) {
       const area = bounds(region.rows);
-      if (map.getZoom() < 9 || !map.getBounds().intersects(area))
+      const { x, y } = map.getSize();
+      if (force || map.getZoom() < 9 || !map.getBounds().intersects(area))
         map.fitBounds(area, {
-          // On a phone the panel covers the top left corner.
-          paddingTopLeft: [map.getSize().x < 500 ? 120 : 20, 20],
-          paddingBottomRight: [20, 20],
+          // Keep the region clear of the legend when opening or switching.
+          paddingTopLeft: x < 560 ? [20, Math.min(179, y * 0.4)] : [268, 20],
+          paddingBottomRight: [20, 38],
           animate: false,
         });
     }

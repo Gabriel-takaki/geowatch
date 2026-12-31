@@ -1,0 +1,36 @@
+name: Refresh mining dams
+on:
+  schedule:
+    - cron: '47 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+# The other imports push to the same branch, so they wait for each other.
+concurrency:
+  group: generation-history
+  queue: max
+jobs:
+  refresh:
+    if: github.repository == 'Tokens4Humanity/geowatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: observations
+          path: observations
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read the dams on alert and keep the previous copy if the answer is incomplete
+        run: |
+          python scripts/dams_br.py --output observations
+          cd observations
+          git add -- dams/br.json
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Refresh mining dams on alert"
+            git push origin HEAD:observations
+          fi

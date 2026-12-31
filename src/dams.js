@@ -1,7 +1,7 @@
 (() => {
   const minute = 60000,
-    old = 30 * 1440 * minute,
-    file = "/dams-br.json",
+    old = 3 * 1440 * minute,
+    files = ["/api/dams-br", "/dams-br.json"],
     site = "https://www.gov.br/anm/pt-br/assuntos/barragens";
   const levels = {
     emergency3: {
@@ -224,13 +224,23 @@
       write(note, caution(t));
       write(node.querySelector("u"), t("Fonte: ANM", "Source: ANM"));
     }
+    async function read(file, bundled) {
+      const response = await fetch(file, {
+        signal: AbortSignal.any([
+          stop.signal,
+          AbortSignal.timeout(bundled ? 20000 : 8000),
+        ]),
+      });
+      if (!response.ok) throw Error("HTTP " + response.status);
+      return parse(await response.json());
+    }
     async function load() {
       try {
-        const response = await fetch(file, {
-          signal: AbortSignal.any([stop.signal, AbortSignal.timeout(20000)]),
-        });
-        if (!response.ok) throw Error("HTTP " + response.status);
-        data = parse(await response.json());
+        const copies = (await Promise.allSettled(files.map(read))).flatMap(
+          ({ value }) => value || [],
+        );
+        if (!copies.length) throw Error("No copy");
+        data = copies.reduce((a, b) => (b.time > a.time ? b : a));
         fails = 0;
         draw();
       } catch {

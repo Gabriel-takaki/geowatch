@@ -8,10 +8,12 @@ import subprocess
 import zipfile
 from collections import defaultdict
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urljoin
 
 import openpyxl
+from annual import keep_valid, read_annual
 from plant_status import add_status
 from reservoirs import recent_files, refuse_loss, reservoirs
 from wind import plant_key, attach_turbines, build_turbines
@@ -209,6 +211,28 @@ def generation_series(archive, units, wind_only=False):
     return times, history
 
 
+@lru_cache
+def annual_survey(year):
+    return eia("eia923", rf'href="((?:archive/)?xls/f923_{year}.zip)"', f"us-{year}.zip")
+
+
+def annual_generation(year, units):
+    # EIA finalizes a year in the following autumn. Until then the last final
+    # year stands, under its own date.
+    before = json.loads(target.read_bytes()).get("annual") if target.exists() else None
+    try:
+        for y in (year, year - 1):
+            found = read_annual(annual_survey(y), units)
+            if found:
+                break
+        return keep_valid(found, before)
+    except (OSError, ValueError, KeyError, IndexError, TypeError, StopIteration, zipfile.BadZipFile,
+            subprocess.CalledProcessError) as error:
+        print("EIA annual refresh failed. Retaining last good totals.", repr(error))
+        attention.append("EIA annual totals need attention. Plants were refreshed independently.")
+        return before
+
+
 def usa():
     plants, units = {}, defaultdict(set)
     book = eia("eia860m", r'href="(/electricity/data/eia860m/(?:archive/)?xls/\w+_generator\d+.xlsx)"', "us.xlsx")
@@ -236,7 +260,7 @@ def usa():
     # Preserve the dates of these readings separately from the monthly release.
     previous_year = int(times[0][:4]) - 1
     try:
-        prior = eia("eia923", rf'href="((?:archive/)?xls/f923_{previous_year}.zip)"', "us-prev.zip")
+        prior = annual_survey(previous_year)
         previous, annual = generation_series(prior, units, wind_only=True)
         if previous[-1] != f"{previous_year}-12" or len(annual) < 1000:
             raise ValueError("Incomplete annual wind data")
@@ -245,6 +269,7 @@ def usa():
         print("Previous EIA wind survey unavailable")
         prior_data = json.loads(target.read_bytes()).get("windArchive") if target.exists() else None
         wind_archive = prior_data if prior_data and prior_data["times"][-1] == f"{previous_year}-12" else None
+    annual_totals = annual_generation(previous_year, units)
     demand = {}
     api = ("https://api.eia.gov/v2/electricity/rto/region-data/data/?api_key=DEMO_KEY&frequency=hourly"
            "&data%5B0%5D=value&facets%5Btype%5D%5B%5D=D&sort%5B0%5D%5Bcolumn%5D=period"
@@ -256,7 +281,7 @@ def usa():
     except (subprocess.CalledProcessError, KeyError, ValueError):
         print("Regional load unavailable")
     return dict(asof=date, rows=list(plants.values()), history=history, times=times, windArchive=wind_archive,
-                demand=demand, labels={}, events=[])
+                demand=demand, labels={}, events=[], **({"annual": annual_totals} if annual_totals else {}))
 
 
 # Offline replay can enrich a previously published index without replacing its registry.

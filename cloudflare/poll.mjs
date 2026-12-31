@@ -1,19 +1,34 @@
 import { keepAlerts } from "../worker/cloud.mjs";
 // All persisted times are Unix seconds. A queue delivery can happen more than once.
 const seconds = () => Math.floor(Date.now() / 1000);
+// Only two sources can jump the line. Look them up by primary key and
+// merge them with one indexed page so we never priority-sort the full backlog.
+const oldest = `SELECT id,due FROM sources WHERE enabled=1 AND due<=? AND lease_until<=?
+  ORDER BY due,id LIMIT 100`;
+const firstPage = `SELECT id FROM (
+    SELECT * FROM (${oldest})
+    UNION
+    SELECT id,due FROM sources WHERE id IN ('alert','usalert')
+      AND enabled=1 AND due<=? AND lease_until<=?
+  ) ORDER BY id IN ('alert','usalert') DESC,due,id LIMIT 100`;
 export async function schedule(env, now = seconds()) {
   // Bound each tick independently of the size of the registry.
   for (let page = 0; page < 4; page++) {
     const token = crypto.randomUUID();
     const { results } = await env.DB.prepare(
       `UPDATE sources SET lease=?, lease_until=?, started=NULL
-      WHERE id IN (SELECT id FROM sources WHERE enabled=1 AND due<=? AND lease_until<=?
-        ORDER BY due,id LIMIT 100)
+      WHERE id IN (${page === 0 ? firstPage : `SELECT id FROM (${oldest})`})
       RETURNING id`,
     )
-      .bind(token, now + 300, now, now)
+      .bind(token, now + 300, now, now, ...(page === 0 ? [now, now] : []))
       .all();
     if (!results.length) return;
+    // SQLite RETURNING has no ordering guarantee. Put both warnings in
+    // the first envelope, before any slower fetches in the same message.
+    if (page === 0) {
+      const urgent = ({ id }) => id === "alert" || id === "usalert";
+      results.sort((a, b) => urgent(b) - urgent(a));
+    }
     // Group due jobs in small envelopes to avoid one queue operation per feed.
     const messages = [];
     for (let i = 0; i < results.length; i += 3) {

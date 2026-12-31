@@ -1,12 +1,14 @@
-"""Build the bundled snapshot of Brazilian mining dams in alert or emergency.
+"""Build the dated copy of Brazilian mining dams in alert or emergency.
 
-Usage: python3 scripts/dams_br.py
+Usage: python3 scripts/dams_br.py [--output DIRECTORY]
 
-src/dams-br.json holds the mining dams that the National Mining Agency (ANM)
+Without --output it writes src/dams-br.json, the copy bundled with the site. A
+workflow runs it with --output and writes DIRECTORY/dams/br.json, which the map
+prefers unless the bundled one is newer. Each file holds the mining dams that the National Mining Agency (ANM)
 lists in a declared alert or emergency level, read from its public map service.
 
-The file is a dated snapshot on purpose: the service is read once here, not by
-every browser, and the committed copy carries the day it was built. The operator
+The file is a dated copy on purpose: the service is read here, not by every
+browser, and the copy carries the day it was built. The operator
 is never requested, because it can be the full name of a private person.
 
 Any answer that looks incomplete stops the build and keeps the previous file.
@@ -14,7 +16,10 @@ Any answer that looks incomplete stops the build and keeps the previous file.
 It needs only the Python standard library.
 """
 
+import argparse
+import http.client
 import json
+import time
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -42,7 +47,7 @@ FIELDS = [
 ]
 
 
-def fetch():
+def fetch(attempts=3):
     query = urllib.parse.urlencode(
         {
             "where": "IDNivelEmergencial>=0 OR IDNivelEmergencial IS NULL",
@@ -56,8 +61,14 @@ def fetch():
     request = urllib.request.Request(
         SERVICE + "?" + query, headers={"Accept": "application/geo+json"}
     )
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return json.load(response)
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                return json.load(response)
+        except (OSError, http.client.HTTPException):
+            if attempt == attempts:
+                raise
+            time.sleep(20 * attempt)
 
 
 def text(value):
@@ -113,17 +124,25 @@ def check_total(rows, previous):
     if len(rows) * 2 < previous:
         raise ValueError(
             f"Only {len(rows)} dams, the previous copy has {previous}. "
-            "If ANM confirms it, delete the file and run again"
+            "Check with ANM before using --confirm-drop"
         )
 
 
-def build():
-    path = SRC / "dams-br.json"
-    previous = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+def saved(path):
+    try:
+        return len(json.loads(path.read_text(encoding="utf-8"))["rows"])
+    except (FileNotFoundError, ValueError, KeyError, TypeError):
+        return 0
+
+
+def build(output=None, *, confirm_drop=False):
+    path = output / "dams" / "br.json" if output else SRC / "dams-br.json"
     cities = json.loads((SRC / "cities.json").read_text(encoding="utf-8"))
     rows = parse(fetch(), {c[0].casefold(): c[0] for c in cities.values()})
-    check_total(rows, len(previous.get("rows", [])))
+    if not confirm_drop:
+        check_total(rows, saved(path) or saved(SRC / "dams-br.json"))
     out = {"at": datetime.now(BRASILIA).strftime("%Y-%m-%d"), "rows": rows}
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8",
@@ -135,4 +154,9 @@ def build():
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--confirm-drop", action="store_true",
+                        help="Accept a decline of more than half after checking with ANM")
+    args = parser.parse_args()
+    build(args.output, confirm_drop=args.confirm_drop)

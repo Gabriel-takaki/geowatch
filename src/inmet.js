@@ -4,7 +4,8 @@
     every = 15 * minute,
     delayed = 45 * minute,
     source = "https://apiprevmet3.inmet.gov.br/avisos/ativos",
-    site = "https://avisos.inmet.gov.br/";
+    site = "https://avisos.inmet.gov.br/",
+    past = ["/br/weather-warnings/before-or-after", "/weather-warnings/before-or-after"];
   const levels = {
     "Perigo Potencial": { en: "Potential danger", color: "#facc15" },
     Perigo: { en: "Danger", color: "#f97316" },
@@ -157,7 +158,7 @@
     node.innerHTML =
       '<strong></strong><strong role="status"></strong><small></small><small></small><button type="button"></button><small></small><a href="' +
       site +
-      '" target="_blank" rel="noopener"><u></u></a>';
+      '" target="_blank" rel="noopener"><u></u></a><small><a><u></u></a></small>';
     document.querySelector("#mapTools").before(node);
     const current = (now) => data.rows.filter((row) => phase(row, now)),
       chosen = (now) =>
@@ -206,6 +207,9 @@
           if (line.textContent !== text) line.textContent = text;
         };
       write(node.querySelector("u"), t("Fonte oficial", "Official source"));
+      const before = node.querySelector("small > a");
+      before.href = t(...past);
+      write(before.firstChild, t("Avisos e desastres passados", "Past warnings and disasters"));
       write(title, t("Avisos meteorológicos", "Weather warnings"));
       write(state, label({ now, time, failed: fails > 0, ...data }, t));
       const keys = Object.entries(levels)

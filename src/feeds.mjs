@@ -626,12 +626,16 @@ function alerts(xml, now) {
     let poly = paths.reduce((a, b) => (a.length > b.length ? a : b)),
       [lat, lng] = [0, 1].map(
         (i) => poly.reduce((n, p) => p[i] + n, 0) / poly.length,
-      );
+      ),
+      text = field("description") || field("headline"),
+      instruction = field("instruction");
     out.push({
       id: field("identifier"),
       name: field("areaDesc"),
       event: field("event").split(" - ").pop(),
-      text: field("description") || field("headline"),
+      text,
+      // What to do, as published. Absent when it is empty or already in the text above.
+      instruction: text.includes(instruction) ? undefined : instruction,
       source: field("senderName"),
       sent: Date.parse(field("sent")),
       t,
@@ -801,6 +805,7 @@ const usOrigins = {
   usalert:
     "https://api.weather.gov/alerts/active?status=actual&message_type=alert,update&region_type=land",
 };
+const winterWarning = /^(Blizzard|Winter Storm|Ice Storm|Lake Effect Snow) Warning$/i;
 usOrigins.usrivermore = usOrigins.usriver.replace(
   "flood%3C%3E%27%27",
   "observed%3C%3E%27%27%20AND%20%28flood%3D%27%27%20OR%20flood%20IS%20NULL%29",
@@ -884,6 +889,13 @@ function usFeed(key, str, at) {
               /^[A-Z]{2}C[0-9]{3}$/.test(code) && states.has(code.slice(0, 2)),
           );
           if (counties.length) rows.push({ ...event, counties });
+        } else if (winterWarning.test(p.event)) {
+          // NWS issues these by forecast zone, without a polygon.
+          const zones = p.geocode.UGC.filter(
+            (code) =>
+              /^[A-Z]{2}Z[0-9]{3}$/.test(code) && states.has(code.slice(0, 2)),
+          );
+          if (zones.length) rows.push({ ...event, zones });
         }
         continue;
       }
@@ -1437,11 +1449,11 @@ export { collect, origins, isRural, scopePower, keepAlerts };
 // Stream only the fixed, public, country-specific payload. The data branch
 // survives an upstream publishing interruption and contains its own as-of dates.
 async function plantSnapshot(id) {
-  if (!["plants-us", "plants-br", "turbines-us"].includes(id))
+  if (!["plants-us", "plants-br", "turbines-us", "dams-br"].includes(id))
     return new Response(null, { status: 404 });
   const response = await fetch(
     "https://raw.githubusercontent.com/Tokens4Humanity/geowatch/observations/" +
-      (id === "turbines-us" ? "us-wind.json?schema=1" : id === "plants-us" ? "us.json?schema=3" : "br.json?schema=3"),
+      (id === "dams-br" ? "dams/br.json" : id === "turbines-us" ? "us-wind.json?schema=1" : id === "plants-us" ? "us.json?schema=3" : "br.json?schema=3"),
     {
       cf: {
         cacheEverything: true,

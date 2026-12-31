@@ -1,0 +1,373 @@
+code,name,basin,year,threshold,level_cm,hours_covered,episodes,confirmed,late,crossings,preceded,median_lead_h
+58730001,Guarani,Pomba,2023,attention,300,0.941,12,11,3,12,7,0.75
+58730001,Guarani,Pomba,2023,alert,400,0.941,9,7,1,5,3,3.25
+58730001,Guarani,Pomba,2023,flood,500,0.941,5,3,0,3,3,5.50
+58730001,Guarani,Pomba,2024,attention,300,0.981,31,23,5,18,13,1.50
+58730001,Guarani,Pomba,2024,alert,400,0.981,11,3,0,2,1,2.25
+58730001,Guarani,Pomba,2024,flood,500,0.981,0,0,0,0,0,
+58730001,Guarani,Pomba,2025,attention,300,0.988,15,9,3,7,3,0.75
+58730001,Guarani,Pomba,2025,alert,400,0.988,5,4,1,3,2,0.88
+58730001,Guarani,Pomba,2025,flood,500,0.988,3,1,0,1,1,5.00
+58735000,Astolfo Dutra,Pomba,2023,attention,275,0.963,17,5,1,3,2,0.25
+58735000,Astolfo Dutra,Pomba,2023,alert,325,0.963,5,5,3,5,1,0.25
+58735000,Astolfo Dutra,Pomba,2023,flood,375,0.963,8,7,0,4,3,1.00
+58735000,Astolfo Dutra,Pomba,2024,attention,275,0.996,5,2,0,2,2,2.00
+58735000,Astolfo Dutra,Pomba,2024,alert,325,0.996,2,1,0,1,1,0.75
+58735000,Astolfo Dutra,Pomba,2024,flood,375,0.996,1,0,0,0,0,
+58735000,Astolfo Dutra,Pomba,2025,attention,275,0.980,8,5,0,3,2,1.62
+58735000,Astolfo Dutra,Pomba,2025,alert,325,0.980,5,3,1,2,1,1.50
+58735000,Astolfo Dutra,Pomba,2025,flood,375,0.980,2,2,0,2,2,1.12
+58765010,Usina Maurício - Jusante,Pomba,2023,attention,300,0.919,14,11,3,9,6,2.12
+58765010,Usina Maurício - Jusante,Pomba,2023,alert,400,0.919,10,6,0,6,4,3.00
+58765010,Usina Maurício - Jusante,Pomba,2023,flood,500,0.919,4,2,1,2,1,9.75
+58765010,Usina Maurício - Jusante,Pomba,2024,attention,300,0.959,17,10,3,11,7,0.75
+58765010,Usina Maurício - Jusante,Pomba,2024,alert,400,0.959,12,1,0,1,0,
+58765010,Usina Maurício - Jusante,Pomba,2024,flood,500,0.959,1,0,0,0,0,
+58765010,Usina Maurício - Jusante,Pomba,2025,attention,300,0.893,7,4,1,5,3,0.50
+58765010,Usina Maurício - Jusante,Pomba,2025,alert,400,0.893,5,4,0,4,3,1.00
+58765010,Usina Maurício - Jusante,Pomba,2025,flood,500,0.893,3,2,0,2,2,5.12
+58770000,Cataguases,Pomba,2023,attention,350,0.919,5,4,0,4,4,2.50
+58770000,Cataguases,Pomba,2023,alert,450,0.919,4,2,0,2,2,3.75
+58770000,Cataguases,Pomba,2023,flood,550,0.919,3,3,0,3,3,2.25
+58770000,Cataguases,Pomba,2024,attention,350,0.999,3,1,0,1,1,1.00
+58770000,Cataguases,Pomba,2024,alert,450,0.999,0,0,0,0,0,
+58770000,Cataguases,Pomba,2024,flood,550,0.999,0,0,0,0,0,
+58770000,Cataguases,Pomba,2025,attention,350,0.992,4,4,0,4,4,1.25
+58770000,Cataguases,Pomba,2025,alert,450,0.992,4,3,1,2,1,3.00
+58770000,Cataguases,Pomba,2025,flood,550,0.992,2,0,0,0,0,
+58790002,Santo Antônio de Pádua II,Pomba,2023,attention,240,0.993,14,8,2,4,0,
+58790002,Santo Antônio de Pádua II,Pomba,2023,alert,275,0.993,4,3,0,3,3,1.50
+58790002,Santo Antônio de Pádua II,Pomba,2023,flood,310,0.993,2,2,0,2,2,2.50
+58790002,Santo Antônio de Pádua II,Pomba,2024,attention,240,0.999,9,3,0,3,2,3.25
+58790002,Santo Antônio de Pádua II,Pomba,2024,alert,275,0.999,2,0,0,0,0,
+58790002,Santo Antônio de Pádua II,Pomba,2024,flood,310,0.999,0,0,0,0,0,
+58790002,Santo Antônio de Pádua II,Pomba,2025,attention,240,0.999,6,6,2,4,1,1.75
+58790002,Santo Antônio de Pádua II,Pomba,2025,alert,275,0.999,3,3,0,2,2,4.00
+58790002,Santo Antônio de Pádua II,Pomba,2025,flood,310,0.999,2,1,0,0,0,
+58792100,Aperibé,Pomba,2023,attention,200,0.881,12,4,1,5,2,1.88
+58792100,Aperibé,Pomba,2023,alert,260,0.881,5,4,0,3,2,1.62
+58792100,Aperibé,Pomba,2023,flood,360,0.881,2,2,0,2,2,3.88
+58792100,Aperibé,Pomba,2024,attention,200,0.981,13,5,0,5,4,1.88
+58792100,Aperibé,Pomba,2024,alert,260,0.981,3,0,0,0,0,
+58792100,Aperibé,Pomba,2024,flood,360,0.981,0,0,0,0,0,
+58792100,Aperibé,Pomba,2025,attention,200,0.957,5,4,0,5,0,
+58792100,Aperibé,Pomba,2025,alert,260,0.957,4,3,0,3,3,1.75
+58792100,Aperibé,Pomba,2025,flood,360,0.957,0,0,0,0,0,
+58880001,São Fidelis,Muriaé,2023,attention,400,0.999,4,3,0,3,3,6.25
+58880001,São Fidelis,Muriaé,2023,alert,450,0.999,2,2,0,2,1,7.50
+58880001,São Fidelis,Muriaé,2023,flood,500,0.999,2,2,0,2,2,4.50
+58880001,São Fidelis,Muriaé,2024,attention,400,1.000,0,0,0,0,0,
+58880001,São Fidelis,Muriaé,2024,alert,450,1.000,0,0,0,0,0,
+58880001,São Fidelis,Muriaé,2024,flood,500,1.000,0,0,0,0,0,
+58880001,São Fidelis,Muriaé,2025,attention,400,1.000,1,1,0,1,1,2.00
+58880001,São Fidelis,Muriaé,2025,alert,450,1.000,0,0,0,0,0,
+58880001,São Fidelis,Muriaé,2025,flood,500,1.000,0,0,0,0,0,
+58920000,Patrocínio do Muriaé,Muriaé,2023,attention,400,0.952,8,3,0,3,2,1.00
+58920000,Patrocínio do Muriaé,Muriaé,2023,alert,450,0.952,4,1,0,1,1,2.75
+58920000,Patrocínio do Muriaé,Muriaé,2023,flood,500,0.952,1,1,0,1,1,3.75
+58920000,Patrocínio do Muriaé,Muriaé,2024,attention,400,0.999,12,7,0,7,7,2.50
+58920000,Patrocínio do Muriaé,Muriaé,2024,alert,450,0.999,6,4,0,4,4,2.25
+58920000,Patrocínio do Muriaé,Muriaé,2024,flood,500,0.999,3,1,0,1,1,0.75
+58920000,Patrocínio do Muriaé,Muriaé,2025,attention,400,0.991,3,2,0,2,2,1.62
+58920000,Patrocínio do Muriaé,Muriaé,2025,alert,450,0.991,2,1,0,1,1,6.50
+58920000,Patrocínio do Muriaé,Muriaé,2025,flood,500,0.991,0,0,0,0,0,
+58930000,Carangola,Muriaé,2023,attention,200,0.780,8,3,1,5,2,1.12
+58930000,Carangola,Muriaé,2023,alert,300,0.780,3,0,0,0,0,
+58930000,Carangola,Muriaé,2023,flood,390,0.780,0,0,0,0,0,
+58930000,Carangola,Muriaé,2024,attention,200,0.996,13,10,2,7,3,0.75
+58930000,Carangola,Muriaé,2024,alert,300,0.996,3,0,0,0,0,
+58930000,Carangola,Muriaé,2024,flood,390,0.996,0,0,0,0,0,
+58930000,Carangola,Muriaé,2025,attention,200,0.762,3,1,0,2,1,5.75
+58930000,Carangola,Muriaé,2025,alert,300,0.762,2,1,0,1,1,1.50
+58930000,Carangola,Muriaé,2025,flood,390,0.762,0,0,0,0,0,
+58934000,Porciuncula,Muriaé,2023,attention,300,0.971,9,5,1,5,3,1.75
+58934000,Porciuncula,Muriaé,2023,alert,370,0.971,7,6,1,3,3,1.00
+58934000,Porciuncula,Muriaé,2023,flood,460,0.971,3,2,0,1,1,0.75
+58934000,Porciuncula,Muriaé,2024,attention,300,0.953,14,10,0,9,7,0.75
+58934000,Porciuncula,Muriaé,2024,alert,370,0.953,8,5,0,4,4,1.62
+58934000,Porciuncula,Muriaé,2024,flood,460,0.953,1,0,0,0,0,
+58934000,Porciuncula,Muriaé,2025,attention,300,0.837,2,0,0,0,0,
+58934000,Porciuncula,Muriaé,2025,alert,370,0.837,0,0,0,0,0,
+58934000,Porciuncula,Muriaé,2025,flood,460,0.837,0,0,0,0,0,
+58940000,Itaperuna,Muriaé,2023,attention,290,0.919,3,2,0,4,2,0.50
+58940000,Itaperuna,Muriaé,2023,alert,340,0.919,7,4,0,4,4,4.00
+58940000,Itaperuna,Muriaé,2023,flood,400,0.919,2,2,0,2,2,3.75
+58940000,Itaperuna,Muriaé,2024,attention,290,0.991,10,9,1,12,6,2.00
+58940000,Itaperuna,Muriaé,2024,alert,340,0.991,10,6,0,6,6,2.88
+58940000,Itaperuna,Muriaé,2024,flood,400,0.991,2,1,0,1,1,4.75
+58940000,Itaperuna,Muriaé,2025,attention,290,1.000,3,1,0,2,1,8.00
+58940000,Itaperuna,Muriaé,2025,alert,340,1.000,3,3,1,2,1,2.00
+58940000,Itaperuna,Muriaé,2025,flood,400,1.000,1,0,0,0,0,
+58974000,Campos - Ponte Municipal,Muriaé,2023,attention,800,0.883,7,7,0,7,4,4.00
+58974000,Campos - Ponte Municipal,Muriaé,2023,alert,900,0.883,2,2,0,2,2,5.88
+58974000,Campos - Ponte Municipal,Muriaé,2023,flood,1040,0.883,1,1,0,1,1,5.50
+58974000,Campos - Ponte Municipal,Muriaé,2024,attention,800,0.946,3,2,0,2,2,4.50
+58974000,Campos - Ponte Municipal,Muriaé,2024,alert,900,0.946,0,0,0,0,0,
+58974000,Campos - Ponte Municipal,Muriaé,2024,flood,1040,0.946,0,0,0,0,0,
+58974000,Campos - Ponte Municipal,Muriaé,2025,attention,800,1.000,1,1,0,1,1,4.50
+58974000,Campos - Ponte Municipal,Muriaé,2025,alert,900,1.000,0,0,0,0,0,
+58974000,Campos - Ponte Municipal,Muriaé,2025,flood,1040,1.000,0,0,0,0,0,
+71350001,Encruzilhada II,Uruguai,2023,attention,400,0.996,3,3,0,3,3,6.00
+71350001,Encruzilhada II,Uruguai,2023,alert,500,0.996,2,2,0,3,2,4.88
+71350001,Encruzilhada II,Uruguai,2023,flood,600,0.996,2,2,0,3,2,1.75
+71350001,Encruzilhada II,Uruguai,2024,attention,400,1.000,9,9,0,9,9,5.75
+71350001,Encruzilhada II,Uruguai,2024,alert,500,1.000,2,2,0,5,1,5.75
+71350001,Encruzilhada II,Uruguai,2024,flood,600,1.000,1,1,0,2,1,3.25
+71350001,Encruzilhada II,Uruguai,2025,attention,400,0.999,4,4,0,5,3,5.25
+71350001,Encruzilhada II,Uruguai,2025,alert,500,0.999,1,1,0,2,0,
+71350001,Encruzilhada II,Uruguai,2025,flood,600,0.999,0,0,0,0,0,
+72715000,Rio das Antas,Uruguai,2023,attention,250,1.000,12,12,1,11,10,1.62
+72715000,Rio das Antas,Uruguai,2023,alert,350,1.000,5,4,0,4,3,5.00
+72715000,Rio das Antas,Uruguai,2023,flood,450,1.000,1,0,0,0,0,
+72715000,Rio das Antas,Uruguai,2024,attention,250,1.000,7,5,1,5,4,3.25
+72715000,Rio das Antas,Uruguai,2024,alert,350,1.000,1,0,0,0,0,
+72715000,Rio das Antas,Uruguai,2024,flood,450,1.000,0,0,0,0,0,
+72715000,Rio das Antas,Uruguai,2025,attention,250,1.000,5,2,0,2,2,2.88
+72715000,Rio das Antas,Uruguai,2025,alert,350,1.000,1,0,0,0,0,
+72715000,Rio das Antas,Uruguai,2025,flood,450,1.000,0,0,0,0,0,
+72810000,Tangará,Uruguai,2023,attention,350,0.996,8,6,0,7,6,3.75
+72810000,Tangará,Uruguai,2023,alert,450,0.996,4,1,0,1,1,4.00
+72810000,Tangará,Uruguai,2023,flood,550,0.996,0,0,0,0,0,
+72810000,Tangará,Uruguai,2024,attention,350,1.000,1,0,0,0,0,
+72810000,Tangará,Uruguai,2024,alert,450,1.000,0,0,0,0,0,
+72810000,Tangará,Uruguai,2024,flood,550,1.000,0,0,0,0,0,
+72810000,Tangará,Uruguai,2025,attention,350,0.989,1,1,0,1,1,3.00
+72810000,Tangará,Uruguai,2025,alert,450,0.989,1,0,0,0,0,
+72810000,Tangará,Uruguai,2025,flood,550,0.989,0,0,0,0,0,
+72849000,Joaçaba I,Uruguai,2023,attention,700,0.926,6,4,0,5,4,1.75
+72849000,Joaçaba I,Uruguai,2023,alert,800,0.926,4,2,1,2,1,0.75
+72849000,Joaçaba I,Uruguai,2023,flood,900,0.926,1,1,0,2,1,2.50
+72849000,Joaçaba I,Uruguai,2024,attention,700,0.973,0,0,0,0,0,
+72849000,Joaçaba I,Uruguai,2024,alert,800,0.973,0,0,0,0,0,
+72849000,Joaçaba I,Uruguai,2024,flood,900,0.973,0,0,0,0,0,
+72849000,Joaçaba I,Uruguai,2025,attention,700,0.999,1,1,0,1,1,9.25
+72849000,Joaçaba I,Uruguai,2025,alert,800,0.999,0,0,0,0,0,
+72849000,Joaçaba I,Uruguai,2025,flood,900,0.999,0,0,0,0,0,
+73960000,Barra do Chapecó Aux.,Uruguai,2023,attention,520,0.913,1,1,0,2,1,4.75
+73960000,Barra do Chapecó Aux.,Uruguai,2023,alert,630,0.913,1,1,0,1,1,1.50
+73960000,Barra do Chapecó Aux.,Uruguai,2023,flood,700,0.913,1,0,0,0,0,
+73960000,Barra do Chapecó Aux.,Uruguai,2024,attention,520,0.964,1,0,0,0,0,
+73960000,Barra do Chapecó Aux.,Uruguai,2024,alert,630,0.964,0,0,0,0,0,
+73960000,Barra do Chapecó Aux.,Uruguai,2024,flood,700,0.964,0,0,0,0,0,
+73960000,Barra do Chapecó Aux.,Uruguai,2025,attention,520,0.768,0,0,0,0,0,
+73960000,Barra do Chapecó Aux.,Uruguai,2025,alert,630,0.768,0,0,0,0,0,
+73960000,Barra do Chapecó Aux.,Uruguai,2025,flood,700,0.768,0,0,0,0,0,
+74100000,Iraí,Uruguai,2023,attention,500,1.000,25,13,2,11,5,1.25
+74100000,Iraí,Uruguai,2023,alert,600,1.000,11,8,1,8,6,0.75
+74100000,Iraí,Uruguai,2023,flood,800,1.000,15,9,2,8,6,4.25
+74100000,Iraí,Uruguai,2024,attention,500,0.999,19,10,2,10,6,1.38
+74100000,Iraí,Uruguai,2024,alert,600,0.999,12,9,2,7,5,1.00
+74100000,Iraí,Uruguai,2024,flood,800,0.999,3,2,1,1,0,
+74100000,Iraí,Uruguai,2025,attention,500,0.983,13,8,0,8,8,2.00
+74100000,Iraí,Uruguai,2025,alert,600,0.983,6,2,0,2,2,3.50
+74100000,Iraí,Uruguai,2025,flood,800,0.983,1,1,0,1,1,3.25
+74295000,Linha Jatai,Uruguai,2023,attention,600,0.829,5,1,0,1,1,2.00
+74295000,Linha Jatai,Uruguai,2023,alert,700,0.829,1,0,0,0,0,
+74295000,Linha Jatai,Uruguai,2023,flood,800,0.829,0,0,0,0,0,
+74295000,Linha Jatai,Uruguai,2024,attention,600,0.998,4,0,0,0,0,
+74295000,Linha Jatai,Uruguai,2024,alert,700,0.998,0,0,0,0,0,
+74295000,Linha Jatai,Uruguai,2024,flood,800,0.998,0,0,0,0,0,
+74295000,Linha Jatai,Uruguai,2025,attention,600,0.999,2,0,0,0,0,
+74295000,Linha Jatai,Uruguai,2025,alert,700,0.999,0,0,0,0,0,
+74295000,Linha Jatai,Uruguai,2025,flood,800,0.999,0,0,0,0,0,
+74329000,Itapiranga,Uruguai,2023,attention,500,0.993,17,13,1,12,10,1.38
+74329000,Itapiranga,Uruguai,2023,alert,600,0.993,11,10,2,8,6,1.75
+74329000,Itapiranga,Uruguai,2023,flood,730,0.993,10,9,0,8,8,2.25
+74329000,Itapiranga,Uruguai,2024,attention,500,0.770,13,11,0,9,9,0.75
+74329000,Itapiranga,Uruguai,2024,alert,600,0.770,6,2,0,3,2,3.00
+74329000,Itapiranga,Uruguai,2024,flood,730,0.770,1,0,0,1,0,
+74329000,Itapiranga,Uruguai,2025,attention,500,0.823,11,7,1,6,5,2.25
+74329000,Itapiranga,Uruguai,2025,alert,600,0.823,4,1,0,1,1,2.50
+74329000,Itapiranga,Uruguai,2025,flood,730,0.823,1,1,0,1,1,3.00
+74500000,Alto Uruguai,Uruguai,2023,attention,1700,0.993,4,4,0,4,4,5.00
+74500000,Alto Uruguai,Uruguai,2023,alert,1900,0.993,4,3,0,3,3,4.25
+74500000,Alto Uruguai,Uruguai,2023,flood,2100,0.993,2,1,0,1,1,7.00
+74500000,Alto Uruguai,Uruguai,2024,attention,1700,0.872,1,1,0,1,1,3.00
+74500000,Alto Uruguai,Uruguai,2024,alert,1900,0.872,1,0,0,0,0,
+74500000,Alto Uruguai,Uruguai,2024,flood,2100,0.872,0,0,0,0,0,
+74500000,Alto Uruguai,Uruguai,2025,attention,1700,0.954,0,0,0,0,0,
+74500000,Alto Uruguai,Uruguai,2025,alert,1900,0.954,0,0,0,0,0,
+74500000,Alto Uruguai,Uruguai,2025,flood,2100,0.954,0,0,0,0,0,
+74720000,Porto Mauá,Uruguai,2023,attention,800,0.892,6,5,0,5,5,4.50
+74720000,Porto Mauá,Uruguai,2023,alert,950,0.892,3,3,0,3,3,5.75
+74720000,Porto Mauá,Uruguai,2023,flood,1050,0.892,5,4,0,4,4,3.88
+74720000,Porto Mauá,Uruguai,2024,attention,800,0.944,5,4,0,4,4,6.50
+74720000,Porto Mauá,Uruguai,2024,alert,950,0.944,1,1,0,1,1,1.50
+74720000,Porto Mauá,Uruguai,2024,flood,1050,0.944,1,1,0,1,1,0.75
+74720000,Porto Mauá,Uruguai,2025,attention,800,0.912,3,2,0,2,2,5.88
+74720000,Porto Mauá,Uruguai,2025,alert,950,0.912,1,1,0,1,1,4.50
+74720000,Porto Mauá,Uruguai,2025,flood,1050,0.912,1,1,0,1,1,4.00
+74800000,Porto Lucena,Uruguai,2023,attention,800,0.857,4,3,0,3,3,3.75
+74800000,Porto Lucena,Uruguai,2023,alert,900,0.857,3,2,0,2,2,4.50
+74800000,Porto Lucena,Uruguai,2023,flood,1000,0.857,1,1,0,1,1,4.00
+74800000,Porto Lucena,Uruguai,2024,attention,800,1.000,1,1,0,1,1,2.75
+74800000,Porto Lucena,Uruguai,2024,alert,900,1.000,1,1,0,1,1,3.25
+74800000,Porto Lucena,Uruguai,2024,flood,1000,1.000,1,1,0,1,1,3.50
+74800000,Porto Lucena,Uruguai,2025,attention,800,0.999,1,1,0,1,1,6.50
+74800000,Porto Lucena,Uruguai,2025,alert,900,0.999,0,0,0,0,0,
+74800000,Porto Lucena,Uruguai,2025,flood,1000,0.999,0,0,0,0,0,
+75550000,Garruchos,Uruguai,2023,attention,1300,0.847,4,4,0,4,4,4.75
+75550000,Garruchos,Uruguai,2023,alert,1400,0.847,3,3,0,4,3,4.50
+75550000,Garruchos,Uruguai,2023,flood,1500,0.847,3,3,0,3,3,2.75
+75550000,Garruchos,Uruguai,2024,attention,1300,0.924,1,1,0,1,1,3.75
+75550000,Garruchos,Uruguai,2024,alert,1400,0.924,1,1,0,1,1,4.50
+75550000,Garruchos,Uruguai,2024,flood,1500,0.924,1,1,0,1,1,4.75
+75550000,Garruchos,Uruguai,2025,attention,1300,0.962,1,1,0,1,1,6.25
+75550000,Garruchos,Uruguai,2025,alert,1400,0.962,0,0,0,0,0,
+75550000,Garruchos,Uruguai,2025,flood,1500,0.962,0,0,0,0,0,
+75780000,Passo São Borja,Uruguai,2023,attention,700,0.989,4,4,0,5,4,5.50
+75780000,Passo São Borja,Uruguai,2023,alert,800,0.989,4,4,0,4,4,5.00
+75780000,Passo São Borja,Uruguai,2023,flood,900,0.989,4,4,0,4,4,5.75
+75780000,Passo São Borja,Uruguai,2024,attention,700,0.866,7,7,0,7,7,4.50
+75780000,Passo São Borja,Uruguai,2024,alert,800,0.866,8,8,0,7,5,5.50
+75780000,Passo São Borja,Uruguai,2024,flood,900,0.866,2,2,0,1,1,5.50
+75780000,Passo São Borja,Uruguai,2025,attention,700,0.800,4,2,0,2,2,4.75
+75780000,Passo São Borja,Uruguai,2025,alert,800,0.800,2,2,0,2,2,5.50
+75780000,Passo São Borja,Uruguai,2025,flood,900,0.800,0,0,0,0,0,
+76310000,Rosário do Sul,Uruguai,2023,attention,470,0.905,3,3,1,1,1,3.50
+76310000,Rosário do Sul,Uruguai,2023,alert,570,0.905,3,3,0,3,3,5.50
+76310000,Rosário do Sul,Uruguai,2023,flood,670,0.905,1,1,0,2,1,7.00
+76310000,Rosário do Sul,Uruguai,2024,attention,470,1.000,2,2,0,3,0,
+76310000,Rosário do Sul,Uruguai,2024,alert,570,1.000,2,2,0,0,0,
+76310000,Rosário do Sul,Uruguai,2024,flood,670,1.000,1,1,0,1,1,2.50
+76310000,Rosário do Sul,Uruguai,2025,attention,470,0.998,1,1,0,1,1,7.50
+76310000,Rosário do Sul,Uruguai,2025,alert,570,0.998,0,0,0,0,0,
+76310000,Rosário do Sul,Uruguai,2025,flood,670,0.998,0,0,0,0,0,
+76560000,Manoel Viana,Uruguai,2023,attention,760,0.989,3,3,0,3,3,4.75
+76560000,Manoel Viana,Uruguai,2023,alert,860,0.989,2,2,0,3,2,3.50
+76560000,Manoel Viana,Uruguai,2023,flood,960,0.989,2,2,0,1,1,0.75
+76560000,Manoel Viana,Uruguai,2024,attention,760,0.998,5,5,0,4,3,3.50
+76560000,Manoel Viana,Uruguai,2024,alert,860,0.998,3,3,0,4,3,4.00
+76560000,Manoel Viana,Uruguai,2024,flood,960,0.998,2,2,0,2,2,4.50
+76560000,Manoel Viana,Uruguai,2025,attention,760,0.937,4,4,0,4,4,5.88
+76560000,Manoel Viana,Uruguai,2025,alert,860,0.937,2,2,0,2,2,6.00
+76560000,Manoel Viana,Uruguai,2025,flood,960,0.937,1,1,0,1,1,3.25
+76750000,Alegrete,Uruguai,2023,attention,750,0.958,6,5,0,5,5,6.50
+76750000,Alegrete,Uruguai,2023,alert,850,0.958,3,3,0,3,2,7.00
+76750000,Alegrete,Uruguai,2023,flood,970,0.958,2,2,0,2,2,2.25
+76750000,Alegrete,Uruguai,2024,attention,750,0.996,7,7,0,6,4,4.38
+76750000,Alegrete,Uruguai,2024,alert,850,0.996,3,3,0,3,2,4.12
+76750000,Alegrete,Uruguai,2024,flood,970,0.996,3,3,0,3,3,6.25
+76750000,Alegrete,Uruguai,2025,attention,750,0.984,4,4,0,2,2,2.38
+76750000,Alegrete,Uruguai,2025,alert,850,0.984,2,2,0,2,2,3.88
+76750000,Alegrete,Uruguai,2025,flood,970,0.984,3,3,0,3,3,3.00
+76800000,Passo Mariano Pinto,Uruguai,2023,attention,750,0.991,2,2,0,2,2,2.75
+76800000,Passo Mariano Pinto,Uruguai,2023,alert,900,0.991,1,1,0,1,1,4.50
+76800000,Passo Mariano Pinto,Uruguai,2023,flood,1050,0.991,0,0,0,0,0,
+76800000,Passo Mariano Pinto,Uruguai,2024,attention,750,0.976,3,3,0,2,2,4.75
+76800000,Passo Mariano Pinto,Uruguai,2024,alert,900,0.976,1,1,0,1,1,4.25
+76800000,Passo Mariano Pinto,Uruguai,2024,flood,1050,0.976,1,1,0,1,1,5.00
+76800000,Passo Mariano Pinto,Uruguai,2025,attention,750,0.865,2,2,0,2,2,10.12
+76800000,Passo Mariano Pinto,Uruguai,2025,alert,900,0.865,1,1,0,1,1,4.00
+76800000,Passo Mariano Pinto,Uruguai,2025,flood,1050,0.865,1,1,0,0,0,
+77150000,Uruguaiana,Uruguai,2023,attention,650,0.994,3,3,0,3,3,5.25
+77150000,Uruguaiana,Uruguai,2023,alert,750,0.994,3,3,0,3,3,5.00
+77150000,Uruguaiana,Uruguai,2023,flood,850,0.994,2,2,0,2,2,3.25
+77150000,Uruguaiana,Uruguai,2024,attention,650,0.951,7,7,0,7,7,5.75
+77150000,Uruguaiana,Uruguai,2024,alert,750,0.951,5,5,0,5,5,6.00
+77150000,Uruguaiana,Uruguai,2024,flood,850,0.951,1,1,0,2,1,4.25
+77150000,Uruguaiana,Uruguai,2025,attention,650,0.968,4,4,0,4,4,5.38
+77150000,Uruguaiana,Uruguai,2025,alert,750,0.968,3,3,0,3,3,4.75
+77150000,Uruguaiana,Uruguai,2025,flood,850,0.968,1,1,0,1,1,4.00
+85400000,Dona Francisca,Guaíba,2023,flood,750,0.853,7,4,0,3,3,3.25
+85400000,Dona Francisca,Guaíba,2024,flood,750,0.940,4,3,0,4,3,2.75
+85400000,Dona Francisca,Guaíba,2025,flood,750,0.996,3,1,0,1,1,5.00
+85642000,Passo São Lourenço,Guaíba,2023,attention,500,0.939,6,6,0,6,6,3.50
+85642000,Passo São Lourenço,Guaíba,2023,alert,600,0.939,5,5,0,5,5,7.75
+85642000,Passo São Lourenço,Guaíba,2023,flood,700,0.939,5,4,0,4,4,4.88
+85642000,Passo São Lourenço,Guaíba,2024,attention,500,0.901,5,5,0,5,5,2.75
+85642000,Passo São Lourenço,Guaíba,2024,alert,600,0.901,5,5,0,5,5,6.50
+85642000,Passo São Lourenço,Guaíba,2024,flood,700,0.901,3,3,0,3,3,4.50
+85642000,Passo São Lourenço,Guaíba,2025,attention,500,0.999,9,9,0,10,9,5.50
+85642000,Passo São Lourenço,Guaíba,2025,alert,600,0.999,6,6,0,6,6,5.88
+85642000,Passo São Lourenço,Guaíba,2025,flood,700,0.999,4,4,0,4,4,4.88
+86160000,Passo Tainhas,Guaíba,2023,attention,300,0.958,18,14,1,13,11,2.00
+86160000,Passo Tainhas,Guaíba,2023,alert,500,0.958,4,1,0,2,1,5.00
+86160000,Passo Tainhas,Guaíba,2023,flood,1050,0.958,0,0,0,0,0,
+86160000,Passo Tainhas,Guaíba,2024,attention,300,0.796,4,4,1,4,3,0.75
+86160000,Passo Tainhas,Guaíba,2024,alert,500,0.796,6,3,1,3,0,
+86160000,Passo Tainhas,Guaíba,2024,flood,1050,0.796,0,0,0,0,0,
+86160000,Passo Tainhas,Guaíba,2025,attention,300,0.998,6,3,0,3,3,1.50
+86160000,Passo Tainhas,Guaíba,2025,alert,500,0.998,2,0,0,0,0,
+86160000,Passo Tainhas,Guaíba,2025,flood,1050,0.998,0,0,0,0,0,
+86879300,Estrela,Guaíba,2023,attention,1500,0.857,10,10,0,9,9,2.00
+86879300,Estrela,Guaíba,2023,alert,1700,0.857,6,4,0,3,3,1.00
+86879300,Estrela,Guaíba,2023,flood,1900,0.857,4,3,0,3,3,1.50
+86879300,Estrela,Guaíba,2024,attention,1500,0.894,7,3,1,3,2,1.88
+86879300,Estrela,Guaíba,2024,alert,1700,0.894,4,3,0,3,3,2.25
+86879300,Estrela,Guaíba,2024,flood,1900,0.894,2,2,0,3,2,2.75
+86879300,Estrela,Guaíba,2025,attention,1500,0.999,7,6,2,6,4,1.75
+86879300,Estrela,Guaíba,2025,alert,1700,0.999,6,3,0,3,3,1.50
+86879300,Estrela,Guaíba,2025,flood,1900,0.999,3,2,0,2,2,3.50
+86950000,Taquari,Guaíba,2023,attention,400,0.921,7,7,0,7,7,2.50
+86950000,Taquari,Guaíba,2023,alert,650,0.921,6,6,0,6,5,3.25
+86950000,Taquari,Guaíba,2023,flood,850,0.921,2,2,0,2,2,4.62
+86950000,Taquari,Guaíba,2024,attention,400,0.820,5,4,0,4,4,2.75
+86950000,Taquari,Guaíba,2024,alert,650,0.820,2,2,0,2,2,3.38
+86950000,Taquari,Guaíba,2024,flood,850,0.820,1,1,0,1,1,4.25
+86950000,Taquari,Guaíba,2025,attention,400,0.993,10,10,1,12,7,3.50
+86950000,Taquari,Guaíba,2025,alert,650,0.993,2,2,0,2,2,4.12
+86950000,Taquari,Guaíba,2025,flood,850,0.993,3,3,0,3,3,5.25
+87160000,Nova Palmira,Guaíba,2023,attention,200,0.901,18,14,1,17,12,0.88
+87160000,Nova Palmira,Guaíba,2023,alert,300,0.901,11,8,0,8,7,1.00
+87160000,Nova Palmira,Guaíba,2023,flood,470,0.901,8,6,0,6,6,2.00
+87160000,Nova Palmira,Guaíba,2024,attention,200,0.815,16,10,1,10,6,1.62
+87160000,Nova Palmira,Guaíba,2024,alert,300,0.815,8,6,1,6,5,1.00
+87160000,Nova Palmira,Guaíba,2024,flood,470,0.815,4,4,0,3,3,1.25
+87160000,Nova Palmira,Guaíba,2025,attention,200,0.984,22,17,2,19,13,2.25
+87160000,Nova Palmira,Guaíba,2025,alert,300,0.984,9,7,1,6,5,1.75
+87160000,Nova Palmira,Guaíba,2025,flood,470,0.984,5,1,0,1,1,1.50
+87168000,São Vendelino,Guaíba,2023,attention,220,0.937,17,9,2,8,4,1.38
+87168000,São Vendelino,Guaíba,2023,alert,340,0.937,7,4,1,5,1,1.00
+87168000,São Vendelino,Guaíba,2024,attention,220,0.771,7,1,0,1,0,
+87168000,São Vendelino,Guaíba,2024,alert,340,0.771,0,0,0,1,0,
+87168000,São Vendelino,Guaíba,2025,attention,220,0.998,7,3,2,4,0,
+87168000,São Vendelino,Guaíba,2025,alert,340,0.998,4,0,0,0,0,
+87170000,Barca do Caí,Guaíba,2023,attention,500,0.984,14,13,2,14,11,1.25
+87170000,Barca do Caí,Guaíba,2023,alert,700,0.984,17,12,0,11,10,1.50
+87170000,Barca do Caí,Guaíba,2023,flood,1050,0.984,8,5,0,6,5,6.50
+87170000,Barca do Caí,Guaíba,2024,attention,500,0.802,16,10,1,9,8,3.75
+87170000,Barca do Caí,Guaíba,2024,alert,700,0.802,3,1,0,2,1,3.75
+87170000,Barca do Caí,Guaíba,2024,flood,1050,0.802,1,1,0,4,1,5.50
+87170000,Barca do Caí,Guaíba,2025,attention,500,0.999,23,15,1,14,13,1.50
+87170000,Barca do Caí,Guaíba,2025,alert,700,0.999,12,7,0,7,7,3.50
+87170000,Barca do Caí,Guaíba,2025,flood,1050,0.999,4,3,0,3,3,4.25
+87230000,Costa do Rio Cadeia - Montante,Guaíba,2023,attention,500,0.918,13,12,0,12,11,3.25
+87230000,Costa do Rio Cadeia - Montante,Guaíba,2023,alert,700,0.918,8,7,0,6,6,6.75
+87230000,Costa do Rio Cadeia - Montante,Guaíba,2023,flood,1000,0.918,3,3,0,3,3,2.25
+87230000,Costa do Rio Cadeia - Montante,Guaíba,2024,attention,500,0.876,13,8,0,8,8,4.38
+87230000,Costa do Rio Cadeia - Montante,Guaíba,2024,alert,700,0.876,6,5,0,5,4,6.50
+87230000,Costa do Rio Cadeia - Montante,Guaíba,2024,flood,1000,0.876,2,2,0,2,2,4.88
+87230000,Costa do Rio Cadeia - Montante,Guaíba,2025,attention,500,0.962,17,11,0,10,10,3.38
+87230000,Costa do Rio Cadeia - Montante,Guaíba,2025,alert,700,0.962,8,6,0,3,3,5.25
+87230000,Costa do Rio Cadeia - Montante,Guaíba,2025,flood,1000,0.962,1,1,0,0,0,
+87270000,Passo Montenegro,Guaíba,2023,attention,300,0.926,10,8,2,9,6,2.62
+87270000,Passo Montenegro,Guaíba,2023,alert,400,0.926,10,9,0,9,9,1.75
+87270000,Passo Montenegro,Guaíba,2023,flood,600,0.926,7,7,0,7,7,7.75
+87270000,Passo Montenegro,Guaíba,2024,attention,300,0.769,9,6,0,6,6,3.88
+87270000,Passo Montenegro,Guaíba,2024,alert,400,0.769,3,2,1,2,1,6.00
+87270000,Passo Montenegro,Guaíba,2024,flood,600,0.769,1,1,0,1,1,5.00
+87270000,Passo Montenegro,Guaíba,2025,attention,300,0.999,14,11,0,11,11,2.50
+87270000,Passo Montenegro,Guaíba,2025,alert,400,0.999,9,8,1,8,6,3.00
+87270000,Passo Montenegro,Guaíba,2025,flood,600,0.999,4,4,0,4,4,5.12
+87380000,Campo Bom,Guaíba,2023,attention,500,0.974,6,6,0,6,6,5.25
+87380000,Campo Bom,Guaíba,2023,alert,600,0.974,3,3,0,7,3,7.25
+87380000,Campo Bom,Guaíba,2023,flood,680,0.974,3,3,0,6,3,4.25
+87380000,Campo Bom,Guaíba,2024,attention,500,1.000,7,6,0,7,6,6.12
+87380000,Campo Bom,Guaíba,2024,alert,600,1.000,3,3,0,3,2,4.75
+87380000,Campo Bom,Guaíba,2024,flood,680,1.000,2,2,0,2,2,6.38
+87380000,Campo Bom,Guaíba,2025,attention,500,1.000,9,9,0,9,7,6.00
+87380000,Campo Bom,Guaíba,2025,alert,600,1.000,2,2,0,2,2,6.00
+87380000,Campo Bom,Guaíba,2025,flood,680,1.000,1,1,0,1,1,4.50
+87382000,São Leopoldo,Guaíba,2023,attention,350,0.889,4,4,0,6,3,4.25
+87382000,São Leopoldo,Guaíba,2023,alert,400,0.889,4,3,0,5,3,3.75
+87382000,São Leopoldo,Guaíba,2023,flood,450,0.889,4,4,1,6,2,3.25
+87382000,São Leopoldo,Guaíba,2024,attention,350,0.964,2,1,0,4,1,2.75
+87382000,São Leopoldo,Guaíba,2024,alert,400,0.964,2,2,0,2,2,3.62
+87382000,São Leopoldo,Guaíba,2024,flood,450,0.964,2,2,0,2,2,4.50
+87382000,São Leopoldo,Guaíba,2025,attention,350,1.000,3,3,0,6,2,7.38
+87382000,São Leopoldo,Guaíba,2025,alert,400,1.000,2,1,0,1,1,7.75
+87382000,São Leopoldo,Guaíba,2025,flood,450,1.000,1,1,0,2,1,4.75
+87399000,Passo das Canoas - Auxiliar,Guaíba,2023,flood,475,1.000,1,1,0,3,1,10.75
+87399000,Passo das Canoas - Auxiliar,Guaíba,2024,flood,475,0.972,1,1,0,2,1,6.25
+87399000,Passo das Canoas - Auxiliar,Guaíba,2025,flood,475,0.999,0,0,0,1,0,

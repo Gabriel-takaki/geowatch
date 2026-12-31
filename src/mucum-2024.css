@@ -1,0 +1,691 @@
+@font-face {
+  font-family: Inter;
+  src: url(/inter.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --ink: #131d30;
+  --muted: #5a6577;
+  --line: #e6eaf0;
+  --blue: #285cf5;
+  --ground: #f1ece6;
+  --bank: #6f5a4a;
+  --d0: #cbd6e4;
+  --d1: #a3b7d0;
+  --d2: #51749e;
+  --d3: #3a5c88;
+  --d4: #213d64;
+  --s0: #b47d00;
+  --s1: #c2501c;
+  --s2: #8f1d2c;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  max-width: 1290px;
+  margin: 0 auto;
+  padding: 20px 25px 60px;
+  color: var(--ink);
+  font:
+    16px/1.45 Inter,
+    system-ui,
+    sans-serif;
+  background: white;
+  letter-spacing: -0.02em;
+}
+a {
+  color: var(--blue);
+  text-decoration: none;
+  font-weight: 550;
+}
+a:hover {
+  text-decoration: underline;
+}
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #6b95ff;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+header,
+nav,
+#brand {
+  display: flex;
+  align-items: center;
+}
+header {
+  justify-content: space-between;
+}
+#brand {
+  gap: 9px;
+  color: inherit;
+  font-size: 26px;
+  font-weight: 735;
+  line-height: 1;
+  letter-spacing: -1.4px;
+}
+#brand:hover {
+  color: var(--blue);
+  text-decoration: none;
+}
+.globe {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: url(/globe.webp) center / 167% no-repeat;
+  filter: contrast(2.4) saturate(2.8) brightness(1.06);
+}
+nav {
+  gap: 20px;
+  font-size: 14px;
+}
+nav a {
+  color: #364054;
+  padding: 8px 0;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 730;
+  letter-spacing: -1.4px;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.7px;
+}
+.top {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 10px 48px;
+  margin: 26px 0 30px;
+}
+.top > div > p {
+  margin-top: 8px;
+  max-width: 68ch;
+  text-wrap: pretty;
+}
+.now {
+  display: grid;
+  grid-template-columns: auto auto 46px;
+  align-items: center;
+  column-gap: 16px;
+}
+#level {
+  font-size: 56px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -2.6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  min-width: 4.1em;
+  text-align: right;
+}
+.now p {
+  line-height: 1.35;
+  min-width: 12.4em;
+  font-variant-numeric: tabular-nums;
+}
+#when {
+  font-weight: 650;
+}
+#play {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--blue);
+  color: #fff;
+  cursor: pointer;
+}
+#play:hover {
+  background: #1748d1;
+}
+#play svg {
+  display: block;
+  width: 20px;
+  margin: auto;
+  fill: currentColor;
+}
+#play.on .go,
+#play:not(.on) .wait,
+body:not(.live) :is(#play, #time, #knob, #ahead) {
+  display: none;
+}
+
+/* The bank. One unit of the drawing is 1 cm, so the shape of the box sets the scale. */
+#scene,
+#curve {
+  position: relative;
+  font-size: 13px;
+  line-height: 18px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#scene {
+  aspect-ratio: 8830 / 2625;
+  letter-spacing: -0.01em;
+}
+.live #scene {
+  cursor: ns-resize;
+}
+#scene > svg,
+#curve > svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+#scene path,
+#scene polyline {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.d0 {
+  --band: var(--d0);
+}
+.d1 {
+  --band: var(--d1);
+}
+.d2 {
+  --band: var(--d2);
+}
+.d3 {
+  --band: var(--d3);
+}
+.d4 {
+  --band: var(--d4);
+}
+rect[class],
+.area {
+  fill: var(--band);
+}
+.hour {
+  stroke: #fff;
+  stroke-opacity: 0.7;
+}
+#scene .ground {
+  fill: var(--ground);
+}
+.bank {
+  stroke: var(--bank);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+#surface {
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+.staff {
+  stroke: var(--d4);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+}
+.s0 {
+  stroke: var(--s0);
+}
+.s1 {
+  stroke: var(--s1);
+}
+.s2 {
+  stroke: var(--s2);
+}
+#scene :is(.s0, .s1, .s2) {
+  stroke-width: 1.5;
+}
+.ahead {
+  stroke-dasharray: 5 5;
+}
+.later {
+  visibility: hidden;
+}
+[data-label] {
+  position: absolute;
+  white-space: nowrap;
+  pointer-events: none;
+}
+[data-label] b {
+  font-weight: 680;
+}
+.day,
+.key b {
+  transform: translateY(-50%);
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--band);
+  color: #fff;
+  font-weight: 680;
+}
+.day {
+  left: 6px;
+}
+.day:is(.d0, .d1) {
+  color: var(--ink);
+}
+.key {
+  --band: var(--d3);
+  left: 104px;
+  width: 6px;
+  border: solid #fff;
+  border-width: 2px 0 2px 2px;
+}
+.key b {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+}
+.stage {
+  right: 9px;
+  margin-bottom: 2px;
+}
+.stage .wide {
+  margin-right: 6px;
+  color: var(--muted);
+}
+.short {
+  display: none;
+}
+.town {
+  right: 9px;
+  transform: translateY(-50%);
+  font-weight: 680;
+}
+.peak {
+  left: 0;
+  margin-bottom: 3px;
+}
+.sensor {
+  left: auto;
+  right: 0;
+}
+.scale {
+  right: 9px;
+  bottom: 9px;
+  text-align: right;
+}
+.scale:not(.stretch) {
+  border-bottom: 1.5px solid var(--ink);
+  padding-bottom: 3px;
+}
+.scale.stretch {
+  display: none;
+  width: auto;
+  color: var(--muted);
+}
+.notice {
+  transform: translateY(-50%);
+}
+.notice.over {
+  right: 60px;
+  padding: 0 8px;
+  background: var(--d4);
+  color: #fff;
+}
+.lead {
+  position: absolute;
+  min-height: 1px;
+  width: calc(4.08% + var(--k, 0) * 11px);
+  margin-left: calc(var(--k, 0) * -11px);
+  overflow: visible;
+}
+.lead path {
+  stroke: var(--ink);
+  stroke-width: 1.25;
+}
+.lead.over {
+  right: calc(9px + var(--k) * 11px);
+  width: calc(51px - var(--k) * 11px);
+}
+#scene .lead.over path {
+  stroke: #fff;
+}
+.mark {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.mark.ring {
+  border: 2px solid var(--ink);
+  background: #fff;
+  box-shadow: 0 0 0 1px #fff;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px;
+}
+#scene .mark {
+  cursor: pointer;
+}
+#scene .mark:not(.over) {
+  margin-left: calc(var(--k, 0) * -11px - 5.5px);
+}
+#scene .mark.over {
+  margin-left: calc(-9px - var(--k, 0) * 11px - 5px);
+}
+
+/* The same hours along a line, which is also the control. */
+#curve {
+  height: 62px;
+  margin: 22px 0 28px;
+  border-bottom: 1px solid #b9c2d0;
+}
+#curve span {
+  position: absolute;
+  top: 100%;
+  padding: 6px 0 0 5px;
+  border-left: 1px solid #b9c2d0;
+  color: var(--muted);
+  white-space: nowrap;
+}
+#ahead {
+  position: absolute;
+  inset: 0 0 0 auto;
+  background: #fffc;
+  border-left: 2px solid var(--ink);
+}
+#knob {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+}
+#time {
+  position: absolute;
+  inset: -8px -8px 0;
+  width: calc(100% + 16px);
+  height: calc(100% + 8px);
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  appearance: none;
+}
+#time::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 70px;
+}
+#time::-moz-range-thumb {
+  width: 16px;
+  height: 70px;
+  border: 0;
+}
+#curve:has(#time:focus-visible) #knob {
+  outline: 3px solid #6b95ff;
+  outline-offset: 2px;
+}
+
+#latest {
+  margin-top: 38px;
+  min-height: 1.45em;
+}
+:is(#latest, #notices) .mark {
+  position: static;
+  display: inline-block;
+  margin: 0 9px 0 0;
+}
+:is(#latest, #notices) .mark.ring {
+  margin: 0 10px 0 1px;
+}
+#latest b,
+#notices b {
+  font-weight: 650;
+}
+time {
+  font-variant-numeric: tabular-nums;
+}
+section {
+  margin-top: 44px;
+}
+section > p {
+  max-width: 76ch;
+  margin-top: 10px;
+  text-wrap: pretty;
+}
+table {
+  border-collapse: collapse;
+  margin-top: 18px;
+  font-variant-numeric: tabular-nums;
+}
+#notices {
+  width: 100%;
+}
+th,
+td {
+  padding: 9px 22px 9px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 450;
+}
+th,
+td:nth-child(2) {
+  white-space: nowrap;
+}
+thead th {
+  color: var(--muted);
+  font-size: 14px;
+}
+/* The words of a notice stay beside its publisher when they wrap. */
+#notices td:last-child {
+  width: 100%;
+  padding: 9px 0 9px 12.4em;
+}
+#notices td b {
+  display: inline-block;
+  width: 12.4em;
+  /* On the right, the width of the space that follows. */
+  margin: 0 -0.26em 0 -12.4em;
+}
+#hours :is(th, td) {
+  padding-block: 4px;
+}
+#hours :is(td, th + th) {
+  text-align: right;
+}
+details {
+  margin-top: 18px;
+}
+summary {
+  width: max-content;
+  color: var(--blue);
+  font-weight: 550;
+  cursor: pointer;
+}
+
+/* Narrower pages stretch the heights, and the drawing says by how much. */
+@media (max-width: 1229px) {
+  #scene {
+    aspect-ratio: 8830 / 3937;
+  }
+  .wide,
+  .scale:not(.stretch) {
+    display: none;
+  }
+  .scale.x1 {
+    display: block;
+  }
+}
+@media (max-width: 1099px) {
+  .top {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .now {
+    grid-template-columns: auto 1fr 46px;
+  }
+  #level {
+    min-width: 0;
+  }
+}
+@media (max-width: 899px) {
+  #scene {
+    aspect-ratio: 8830 / 5250;
+  }
+  .scale.x1 {
+    display: none;
+  }
+  .scale.x2 {
+    display: block;
+  }
+}
+@media (max-width: 599px) {
+  body {
+    padding: 14px 16px 48px;
+  }
+  nav {
+    gap: 16px;
+  }
+  h1 {
+    font-size: 29px;
+    letter-spacing: -1.2px;
+  }
+  .top {
+    gap: 16px;
+    margin: 20px 0 24px;
+  }
+  .now {
+    grid-template-columns: 1fr 46px;
+    gap: 2px 16px;
+  }
+  #level {
+    font-size: 46px;
+    letter-spacing: -2.2px;
+    text-align: left;
+  }
+  .now p {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  #scene,
+  #curve {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  #scene {
+    aspect-ratio: 8830 / 7875;
+  }
+  .scale.x2 {
+    display: none;
+  }
+  .scale.x3 {
+    display: block;
+  }
+  .long,
+  .day.d0 {
+    display: none;
+  }
+  .short {
+    display: inline;
+  }
+  /* Clear of the first notice, which stands at the same height. */
+  .day.d1 {
+    margin-top: -9px;
+  }
+  .day {
+    left: 3px;
+  }
+  .key {
+    left: 52px;
+  }
+  .stage,
+  .scale {
+    right: 5px;
+  }
+  #curve span:last-of-type {
+    transform: translateX(-100%);
+    padding: 6px 5px 0 0;
+    border-width: 0 1px 0 0;
+    border-right: 1px solid #b9c2d0;
+  }
+  #latest {
+    min-height: 4.35em;
+  }
+  section {
+    margin-top: 32px;
+  }
+  /* The day goes over the hour, which leaves room for the words. */
+  #notices {
+    font-size: 15px;
+  }
+  #notices th {
+    min-width: 5.2em;
+    white-space: normal;
+  }
+  #notices time {
+    display: inline-block;
+    width: 3.6em;
+    vertical-align: top;
+  }
+  #notices :is(th, td):not(:last-child) {
+    padding-right: 12px;
+  }
+  #notices td:last-child {
+    padding-left: 0;
+  }
+  #notices td b {
+    display: block;
+    width: auto;
+    margin: 0;
+  }
+}
+@media (max-width: 359px) {
+  .globe {
+    width: 28px;
+    height: 28px;
+  }
+  #brand {
+    gap: 7px;
+    font-size: 21px;
+    letter-spacing: -1.1px;
+  }
+  #scene {
+    aspect-ratio: 8830 / 10500;
+  }
+  .scale.x3 {
+    display: none;
+  }
+  .scale.x4 {
+    display: block;
+  }
+  .day,
+  .key b {
+    padding: 0 3px;
+  }
+  .day {
+    left: 0;
+  }
+  .key {
+    left: 44px;
+  }
+  .key b {
+    left: 6px;
+    font-size: 11px;
+  }
+  .stage,
+  .scale {
+    right: 3px;
+  }
+  .stage {
+    font-size: 11px;
+  }
+}
